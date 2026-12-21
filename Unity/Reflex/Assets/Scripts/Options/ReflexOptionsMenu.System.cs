@@ -18,13 +18,13 @@ namespace Reflex.Port.Options
         /// REPORT A BUG (ReflexOptions.OpenReport): CREATE REPORT focused and scrolled into view.
         public void FocusReport()
         {
-            var send = _layer.Q<VisualElement>("support-create-report"); VisualElement words = null;
+            var send = _layer.Q<VisualElement>("support-create-report");
             if (send == null) return;
             _nav.DefaultItem = () => send;
             _nav.Focus(send);
             var sv = _layer.Q<ScrollView>(className: "mxa-options-scroll");
-            // (the page is laid out a frame later: scrolled then, the box first so both are in view)
-            sv?.schedule.Execute(() => { if (send.panel == null) return; if (words != null) sv.ScrollTo(words); sv.ScrollTo(send); if (words != null && words.worldBound.yMin < sv.worldBound.yMin) sv.ScrollTo(words); }).StartingIn(50);
+            // (the page is laid out a frame later: scrolled then)
+            sv?.schedule.Execute(() => { if (send.panel != null) sv.ScrollTo(send); }).StartingIn(50);
         }
         int _restorePick; string _restoreArmed;
 
@@ -93,7 +93,7 @@ namespace Reflex.Port.Options
             if (ReflexSave.RestoredThisStart != null) Keep(panel, "A backup was restored at this start.");
 
             Section(panel, "SUPPORT");
-            Keep(panel, "Game crashing or misbehaving? Send a report with a short description of what happened.");
+            Keep(panel, "Game crashing or misbehaving? CREATE REPORT collects the logs into a ZIP you can send.");
             var sb = OptUi.Div("mxa-install-buttons", panel);
             sb.style.flexDirection = FlexDirection.Row;
             Label sstatus = null;

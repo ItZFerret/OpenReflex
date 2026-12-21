@@ -510,11 +510,6 @@ namespace Reflex.Port.Options
                 ReflexSettings.CareerDifficulty = n; ReflexSettings.Save();
             }, panel), "career-difficulty");
             Help(panel, "How fast the computer riders of the MOTOCAREER are.", When.NextEvent, true);
-            Named(OptUi.Toggle(Str("STR_OPT_ONLINE_PLAYER_NAME", "ONLINE PLAYER NAMES"), () => ReflexSettings.OnlinePlayerName, v =>
-            {
-                ReflexSettings.OnlinePlayerName = v; ReflexClientLive.GameSetting("OnlinePlayerName", v ? 0 : 1); ReflexSettings.Save();
-            }, panel), "online-player-name");
-            Help(panel, "Shows the other riders' names over their bikes in an online race. No effect offline.", When.Now, true);
             if (Reflex.Port.RxCore.Bridge.OpenReflexSelector.UseOpenReflex) { GameplayReset(panel); return first; }   // the game's functions run natively: nothing to choose
             Section(panel, "NATIVE GAME");
             string[] modes = { "OFF", "NATIVE", "VERIFY" };
@@ -537,8 +532,8 @@ namespace Reflex.Port.Options
             return first;
         }
         void GameplayReset(VisualElement panel) =>
-            ResetSection(panel, "GAMEPLAY", "reset-gameplay", "Puts every row of this page back to its default: UNITS (US), CAREER DIFFICULTY (ROOKIE), ONLINE PLAYER NAMES (ON).",
-                         "UNITS, CAREER DIFFICULTY and ONLINE PLAYER NAMES go back to their defaults. A career's progress is not touched.", ResetGameplay);
+            ResetSection(panel, "GAMEPLAY", "reset-gameplay", "Puts every row of this page back to its default: UNITS (US), CAREER DIFFICULTY (ROOKIE).",
+                         "UNITS and CAREER DIFFICULTY go back to their defaults. A career's progress is not touched.", ResetGameplay);
 
         // ------------------------------------------------------------------------------------------------ CAMERA & HUD
         // CAMERA (the camera in use), HUD, then the long lists: CAMERA CYCLE, MY CAMERAS and CAMERA SHARING, FIRST-PERSON VIEW.

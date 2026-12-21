@@ -46,8 +46,7 @@ namespace Reflex.Port.Content
         public string id;              // the folder relative to Mods/Tracks, '/' separators ("Farm 14"); "+<stem>" added when one folder holds several
         public string name, author = "", description = "", thumbnail;   // thumbnail: a full path or null
         /// The game an official track was converted from by one of the game's importers ("Untamed" ...), "" for a community
-        /// track: such a track goes online only as a track every rider imports from their own disc, never as a download from the host
-        /// (Online/Core/OnlineTrackMod.cs imported). Set by the scan (ImportedGameOf).
+        /// track. Set by the scan (ImportedGameOf).
         public string importedGame = "";
         public string folder;
         /// The track files' stem, the level name the track is bound to while it is ridden ("Beta_Nat_Track_Slot_4").
@@ -677,10 +676,6 @@ namespace Reflex.Port.Content
 
         [Serializable] sealed class Info { public string name, author, description, thumbnail, kind; }
 
-        /// The game an imported track comes from, "" for a community track. Every importer of the game writes its author
-        /// ("OPEN REFLEX <game> import", UxPackage.AUTHOR) or its own manifest (UntamedImporter.ManifestName ...: the known names of
-        /// OnlineTrackMod.ImporterManifests) into the track's folder: either makes it an imported track. The folder it lies in does not
-        /// (a community track kept in Mods/Tracks/Untamed/ stays one).
         /// The manifest an importer writes into a track's folder, and the game it names (the same as its author's, "OPEN REFLEX <game>
         /// import"). Only these names count: any other "*-import.json" is a community track's own file.
         static readonly (string manifest, string game)[] ImporterManifests = { ("untamed-import.json", "Untamed") };

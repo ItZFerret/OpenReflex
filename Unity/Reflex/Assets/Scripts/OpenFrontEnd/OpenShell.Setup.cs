@@ -8,8 +8,8 @@
 //   RIDER   Vehicle Select's choice: VEHICLE (the types of the event's raceable classes), CLASS (LocationSelect's classes for the
 //           type), RIDER (the player's own on the profile's MX Lite, or a pro with his vehicle of the type)
 //           ANY VEHICLE ON ANY TRACK (core/plan/ANY_VEHICLE.md, ON by default; the toggle under RIDER): VEHICLE offers every vehicle and CLASS
-//           every class on every event; a choice the event never had (OpenSetup.OffEvent) says so here, on the summary and in place of the
-//           LEADERBOARD block: the computer riders ride the CLASS's vehicles, no records are kept and no laps posted.
+//           every class on every event; a choice the event never had (OpenSetup.OffEvent) says so here and on the summary: the
+//           computer riders ride the CLASS's vehicles and no records are kept.
 // START EVENT launches (OpenSetup.Launch -> ReflexEventSelect.Launch); Circle / B, CHANGE EVENT: the browser again, on the card.
 // PRACTICE: the same page with the practice setup (OpenHistory.PracticeSetupOf): EVENT has no duration and no AI, only MAP SCALE (laps at
 // another scale are not counted); RIDER as the race's; START PRACTICE launches the event as an endless lap race for one rider.
@@ -311,7 +311,7 @@ namespace Reflex.Port.OpenFrontEnd
             int cls = s.Class(e);
             string field = cls < 0 ? "" : " The computer riders ride " + OpenContent.ClassName(cls) + " (" + string.Join(", ", ReflexAtv.TypesOfClass(cls).Select(OpenContent.VehicleTypeName)) + ").";
             return (OpenSetup.EventHasType(e, s.Type(e)) ? OpenContent.ClassName(cls) + " is not one of this event's own classes." : OpenContent.VehicleTypeName(s.Type(e)) + " is not one of this event's own vehicles.")
-                   + field + " No records, best laps or highlights are kept and no lap is posted. The track and its start gate were built for the event's own vehicles: expect a tight fit.";
+                   + field + " No records, best laps or highlights are kept. The track and its start gate were built for the event's own vehicles: expect a tight fit.";
         }
 
         /// MAP SCALE (core/plan/MAP_SCALE.md, after Open Unleashed's EventSetup row): the whole track scaled about its centre, 50 % to 200 % in
@@ -414,7 +414,7 @@ namespace Reflex.Port.OpenFrontEnd
             }
             OuUi.Spinner("SPLIT SCREEN", () => Reflex.Port.Options.ReflexSettings.SplitSideBySide ? "SIDE BY SIDE" : "TOP / BOTTOM",
                 _ => PickLayout(!Reflex.Port.Options.ReflexSettings.SplitSideBySide), page, () => PickLayout(false)).name = "ou-setup-split-layout";
-            if (_setup.practice) OuUi.Text("PRACTICE: only player 1's laps are timed, kept, posted to the leaderboards and recorded as ghosts. Player 2 rides along: nothing of player 2's laps is saved.", "mxa-note", page);
+            if (_setup.practice) OuUi.Text("PRACTICE: only player 1's laps are timed and kept. Player 2 rides along: nothing of player 2's laps is saved.", "mxa-note", page);
             OuUi.Text("Each rider gets half the screen with a full HUD. The finish, the replay and the results show player 1's view, and either controller can leave the race.", "mxa-note", page);
             OuTheme.Section(page, "RIDING SOLO?");
             OuUi.Button("HIDE THIS TAB", "ou-chip ou-setup-hide-players", ConfirmHidePlayersTab, page).name = "ou-setup-hide-players";

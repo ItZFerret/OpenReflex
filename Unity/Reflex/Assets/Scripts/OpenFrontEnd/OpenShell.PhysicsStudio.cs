@@ -542,7 +542,7 @@ namespace Reflex.Port.OpenFrontEnd
                     _psRefresh.Add(trefresh);
                     string thelp = crash.desc + "\nON is the original's. OFF also turns REFLEX SAVE TIME off (nothing left to time)." +
                                    "\nFor bikes and ATVs, from the next event (in a race or Free Ride the live editor changes it at once). Never in the MotoSkills tutorials." +
-                                   "\nAny crash value changed: no lap or run is kept or posted, and no ghost is saved.";
+                                   "\nAny crash value changed: no lap or run is kept.";
                     trow.RegisterCallback<FocusInEvent>(_ => PsHelp(crash.label, thelp));
                     continue;
                 }
@@ -552,7 +552,7 @@ namespace Reflex.Port.OpenFrontEnd
                                                            : "100 % is the original's. Above 100 % the rider is thrown sooner, below 100 % later, 0 % never.") +
                               "\nLeft / right: steps of 10  ·  ENTER: type any whole number of " + min + " .. " + max + "  ·  " + OuUi.KeyAlt + ": the original's." +
                               "\nFor bikes and ATVs, from the next event (in a race or Free Ride the live editor changes it at once). Never in the MotoSkills tutorials." +
-                              "\nAny crash value changed: no lap or run is kept or posted, and no ghost is saved.";
+                              "\nAny crash value changed: no lap or run is kept.";
                 var row = PhysicsLibrary.PercentRow(_psRows, crash.label, "ps-v-crash-" + crash.id, min, max, def,
                     () => Mathf.RoundToInt((_psWork.crashes.TryGetValue(crash.id, out float v) ? v : crash.def) * 100f),
                     pct => { if (pct == def) _psWork.crashes.Remove(crash.id); else _psWork.crashes[crash.id] = pct / 100f; },

@@ -583,7 +583,7 @@ namespace Reflex.Port.OpenFrontEnd
 
         /// (issue 157) The crash value that is REFLEX SAVE: 1 on (the original's), 0 off. A toggle row, not a percent row.
         public const string SaveId = "save";
-        public const string CrashesNote = "ANY CHANGE ON THIS PAGE: NO LAP OR RUN IS KEPT OR POSTED, NO GHOST IS SAVED";
+        public const string CrashesNote = "ANY CHANGE ON THIS PAGE: NO LAP OR RUN IS KEPT";
 
         /// (issue 157) REFLEX SAVE ON / OFF on the CRASHES pages: OFF sets the crash value "save" to 0, ON removes it (the original's).
         public static VisualElement SaveToggleRow(VisualElement parent, PhysicsCatalog.Crash crash, string name, Func<PhysicsConfig> work, Action changed, out Action refresh)

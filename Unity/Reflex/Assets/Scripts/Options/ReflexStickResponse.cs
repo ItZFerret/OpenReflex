@@ -53,7 +53,7 @@ namespace Reflex.Port.Options
             ReflexSave.SetFloat(Key(stick, "Curve"), Mathf.Clamp(t.curve, -1f, 1f));
         }
 
-        /// The settings changed through Set (the online look carries them: Online/OnlineService.cs).
+        /// The settings changed through Set.
         public static event System.Action Changed;
 
         // ---- sharing: eight whole numbers, the left stick's then the right's: SENSITIVITY %, DEAD ZONE %, FULL AT %, CURVE + 100 (0 PRECISE
@@ -61,7 +61,7 @@ namespace Reflex.Port.Options
         public const string ShareTag = "RXSTICK1:";
         static int Pct(float v) => Mathf.RoundToInt(v * 100f);
         static string Part(in Tune t) => Pct(t.sensitivity) + "." + Pct(t.deadZone) + "." + Pct(t.full) + "." + (Pct(t.curve) + 100);
-        /// The two sticks as the eight numbers (what a rider's online look carries).
+        /// The two sticks as the eight numbers (the share code's body).
         public static string Numbers(in Tune left, in Tune right) => Part(left) + "." + Part(right);
         public static string Numbers() => Numbers(Left, Right);
         public static string ShareCode() => ShareTag + Numbers();

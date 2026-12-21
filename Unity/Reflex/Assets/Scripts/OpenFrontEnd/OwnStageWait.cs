@@ -1,11 +1,10 @@
 // RESTORED CONTENT (championship weekend): the page a rider waits on once its stage is over for it while others still ride (its lap
 // finished after the clock / the flag, or the hold ran out). Not part of the original PC game, where the finished rider rode on (in the
 // weekend's PRACTICE that was more time on the track than the riders still out).
-//   the bike   off the track for it (OriginalWorldRuntime.StageDone: not drawn, not heard, no input, no HUD); online every other game parks
-//              its copy and hides its puppet (OnlineRide.DoneSlots)
+//   the bike   off the track for it (OriginalWorldRuntime.StageDone: not drawn, not heard, no input, no HUD)
 //   the page   the race results' look (OuRaceResults): the side (your place, your times, the riders still out and the hold's time left)
 //              and the live board (PRACTICE: by best lap; a heat / main / LCQ: by place), new times as they come in. No buttons: the
-//              stage ends for everyone together (the results page offline, the weekend card online); the pause page still opens.
+//              stage ends for everyone together (the results page); the pause page still opens.
 // Up while the stage runs (race state InProgress) and this game's rider is done; one rider per game (SPLIT SCREEN keeps riding as before).
 //   names  sw-page, sw-row-<i>
 using System.Collections.Generic;

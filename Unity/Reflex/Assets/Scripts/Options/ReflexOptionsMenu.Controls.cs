@@ -94,7 +94,7 @@ namespace Reflex.Port.Options
             var stickReset = Named(OptUi.Button("RESET BOTH STICKS", "mxa-link", null, panel), "stick-reset");
             ((OptNavItem)stickReset.userData).submit = () => ConfirmReset("RESET BOTH STICKS", "Both sticks' SENSITIVITY, DEAD ZONE, FULL AT and CURVE go back to the original game's.",
                 () => { ReflexStickResponse.Set(ReflexStickResponse.Default, ReflexStickResponse.Default); _stickNote = "BOTH STICKS ARE THE ORIGINAL'S AGAIN"; }, "stick-reset");
-            Help(panel, "A stick code (" + ReflexStickResponse.ShareTag + "...) carries both sticks' settings. Online, every rider's settings can be copied from the lobby or while spectating: nobody's are a secret.");
+            Help(panel, "A stick code (" + ReflexStickResponse.ShareTag + "...) carries both sticks' settings.");
 
             Section(panel, "MOUSE");
             Named(OptUi.Toggle("MOUSE LEAN", () => ReflexSettings.MouseLean, v => { ReflexSettings.MouseLean = v; ReflexSettings.Save(); }, panel), "mouse-lean");

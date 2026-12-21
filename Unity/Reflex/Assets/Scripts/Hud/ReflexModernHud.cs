@@ -49,7 +49,7 @@ namespace Reflex.Port.Hud
         public float RightColumnBottomPx => Shown && view != null ? view.RightColumnBottomPx : 0f;
         /// The left column's bottom (screen px from the top; 0 none), for PRACTICE's lap list (w-lb-practice).
         public float LeftColumnBottomPx => Shown && view != null ? view.LeftColumnBottomPx : 0f;
-        /// The minimap's top edge (share of the screen height from the top; 0 off), for the online chat at the lower left.
+        /// The minimap's top edge (share of the screen height from the top; 0 off).
         public float MinimapTop => Shown && view != null ? view.MinimapTop : 0f;
 
         /// The MODERN HUD has a layout for the race that runs now (a mode it does not cover keeps the game's HUD: OriginalHud.ClientHides).
@@ -124,10 +124,10 @@ namespace Reflex.Port.Hud
         // answers 0 until the race has its driver, so asked again every second until then). Only while the option is on and a lap race runs.
         // A lap race asked at its start also gets its start chute: rx_session_course leaves the nodes before the lap out, rx_session_race_line_ex
         // gives the nodes ahead of the rider to the end of its section, which at the gate is the chute (HudCourse.Chute).
-        // A Waypoint race: its gates in their order instead (rx_session_course_gates, as OnlineRide.SendCourse asks them), led in from the
+        // A Waypoint race: its gates in their order instead (rx_session_course_gates), led in from the
         // rider's place while no gate is passed (the start); rx_session_course is never asked there (it reads the lap race driver's track
         // fields, which a waypoint driver does not have).
-        // Both split screen riders ride the same lap: one line for both. Spectating online, the bike here is parked: no map.
+        // Both split screen riders ride the same lap: one line for both.
         long courseWorld = -1; float courseAskAt; HudCourse course; volatile HudCourse courseTaken; long courseTakenWorld; bool courseMissing;
         // A Waypoint race on a custom track: its road, the track map's line (TrackPictures.RaceLine, read on a pool thread once per world), put
         // on the course once both are there, if it is one road (a few runs: RoadRuns; Untamed's open-country courses have scattered hints

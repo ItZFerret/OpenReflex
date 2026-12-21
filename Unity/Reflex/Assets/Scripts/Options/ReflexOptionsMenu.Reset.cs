@@ -9,11 +9,11 @@
 //   CONTROLS     RUMBLE, RUMBLE STRENGTH, STICK LAYOUT, INVERT LEAN, both sticks' response, MOUSE LEAN / SENSITIVITY and the whole mapping (as DEFAULTS)
 //   AUDIO        every volume, STREAMER MODE, MUSIC, SOUNDTRACK, YOUR MUSIC, NOW PLAYING, REVERB
 //   VIDEO        every row but RESOLUTION and DISPLAY MODE
-//   GAMEPLAY     UNITS, CAREER DIFFICULTY, ONLINE PLAYER NAMES, NATIVE GAME
+//   GAMEPLAY     UNITS, CAREER DIFFICULTY, NATIVE GAME
 //   CAMERA & HUD two groups: CAMERA (the driving camera, CAMERA TYPE, CHASE CAMERA FOV) and HUD (every HUD row); FIRST-PERSON VIEW keeps
 //                its own RESET TO DEFAULTS (it asks too)
 //   INTERFACE    UI SCALE, CONTROLLER GLYPHS, REDUCE MOTION, LANGUAGE
-//   OPEN REFLEX  every row of the page (RIDING, RACE SETUP, LOADING, FREE RIDE, PHYSICS STUDIO EVERYWHERE, LEADERBOARDS, ONLINE, REPLAY)
+//   OPEN REFLEX  every row of the page (RIDING, RACE SETUP, LOADING, FREE RIDE, PHYSICS STUDIO EVERYWHERE, REPLAY)
 using System;
 using System.Collections.Generic;
 using Reflex.Port.Content;
@@ -126,11 +126,10 @@ namespace Reflex.Port.Options
             Platform.ReflexPerfOverlay.Apply(ReflexSettings.PerfOverlay);
         }
 
-        /// GAMEPLAY: UNITS, CAREER DIFFICULTY, ONLINE PLAYER NAMES, NATIVE GAME (the game's settings follow the ReflexUI.* keys by themselves).
+        /// GAMEPLAY: UNITS, CAREER DIFFICULTY, NATIVE GAME (the game's settings follow the ReflexUI.* keys by themselves).
         public static void ResetGameplay()
         {
-            Forget("ReflexUI.MeasurementSystem", "ReflexUI.CareerDifficulty", "ReflexUI.OnlinePlayerName");
-            ReflexClientLive.GameSetting("OnlinePlayerName", ReflexSettings.OnlinePlayerName ? 0 : 1);
+            Forget("ReflexUI.MeasurementSystem", "ReflexUI.CareerDifficulty");
             ReflexSettings.NativeGame = -1;
         }
 

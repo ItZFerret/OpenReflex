@@ -12,7 +12,7 @@
 //               PLAYERS TAB (w-split; ReflexSettings.PlayersTab): SHOW by default; the setup page's split-screen tab (OpenShell.Setup.cs).
 //               SPLIT SCREEN (ReflexSettings.SplitSideBySide): TOP / BOTTOM by default, or SIDE BY SIDE; also on the PLAYERS tab; applies at once.
 //   LOADING  DISABLE COMPOUND (ReflexSettings.DisableCompound): OFF by default; ON: START EVENT loads behind the full-screen loading screen (no
-//            test-ride compound while it loads, none kept warm in the menus), as WATCH GHOST does.
+//            test-ride compound while it loads, none kept warm in the menus).
 //            LOADING COMPOUND (issue #145; ReflexSettings.LoadingCompoundUntamed): REFLEX (the default) / UNTAMED, which compound is ridden while
 //            an event loads and drawn behind the menus (OpenFrontEnd/OpenMenuWorld). Not greyed by DISABLE COMPOUND: the menus' compound follows
 //            it either way (rebuilt on the way back to the hub). UNTAMED needs the Untamed import's Loading Compound track.
@@ -69,7 +69,7 @@ namespace Reflex.Port.Options
             {
                 ReflexSettings.AnyVehicle = v; ReflexSettings.Save();
             }, panel), "any-vehicle");
-            Help(panel, "ON: the race setup offers every vehicle and every class on every event (a truck at a Supercross, bikes against buggies). A choice the event never had keeps no records and posts no laps. OFF: the original's lists. Single player; the career and online play are not changed.");
+            Help(panel, "ON: the race setup offers every vehicle and every class on every event (a truck at a Supercross, bikes against buggies). A choice the event never had keeps no records. OFF: the original's lists. The career is not changed.");
             Named(OptUi.Toggle("PLAYERS TAB", () => ReflexSettings.PlayersTab, v =>
             {
                 ReflexSettings.PlayersTab = v; ReflexSettings.Save();
@@ -121,8 +121,8 @@ namespace Reflex.Port.Options
             }, panel), "physics-everywhere");
             Help(panel, "OFF: your PHYSICS STUDIO config rides in races, Free Ride and the test ride only. ON: also in the career, MotoSkills and the challenges, as practice: nothing is saved there.", When.NextEvent);
             BuildReplayOptions(panel);   // REPLAY / PHOTO MODE (ReflexOptionsMenu.Replay.cs)
-            ResetSection(panel, "OPEN REFLEX", "reset-open-reflex", "Puts every row of this page back to its default: the air sliders at the original's, RIDER MOTION ORIGINAL, the race setup, loading, Free Ride, leaderboard, online and replay rows as they ship.",
-                         "Every OPEN REFLEX option on this page goes back to its default: the riding sliders (the original's air), RACE SETUP, LOADING, FREE RIDE, PHYSICS STUDIO EVERYWHERE, POST LAP TIMES, PARTY MODES, CHAT and the replay rows. Your Physics Studio configs stay.", ResetOpenReflex);
+            ResetSection(panel, "OPEN REFLEX", "reset-open-reflex", "Puts every row of this page back to its default: the air sliders at the original's, RIDER MOTION ORIGINAL, the race setup, loading, Free Ride, Physics Studio and replay rows as they ship.",
+                         "Every OPEN REFLEX option on this page goes back to its default: the riding sliders (the original's air), RACE SETUP, LOADING, FREE RIDE, PHYSICS STUDIO EVERYWHERE and the replay rows. Your Physics Studio configs stay.", ResetOpenReflex);
             return first;
         }
     }

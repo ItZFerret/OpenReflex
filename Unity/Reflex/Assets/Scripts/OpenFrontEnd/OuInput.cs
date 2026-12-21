@@ -331,7 +331,7 @@ namespace Reflex.Port.OpenFrontEnd
     }
 
     /// A click on a hint bar's item (OuUi.Clickable): its key pressed for one frame through the Input System, a real key press, so every
-    /// reader of that key answers it as if it were typed (the menus' actions, the pause, WATCH GHOST, the spectator keys ...). The press is
+    /// reader of that key answers it as if it were typed (the menus' actions, the pause, the replay keys ...). The press is
     /// queued with the keys that are held now and let go (Runner) at the end of the frame that saw it.
     public static class OuKeyTap
     {
@@ -340,7 +340,7 @@ namespace Reflex.Port.OpenFrontEnd
 
         /// The keys a click on the hint for key (any device's name of the action) presses together; null: nothing (a control that only acts
         /// while held: the mouse, WASD, zoom). A cycle presses one key every time: Q / E -> E, Z / C -> C, [ ] -> ], ←→ and the replay's
-        /// ← → (SKIP) -> →, ↑ ↓ (SPEED) -> ↑, , . -> . (the replay's frame step). A chord presses both (WATCH GHOST's FREE CAM: Ctrl+Backspace).
+        /// ← → (SKIP) -> →, ↑ ↓ (SPEED) -> ↑, , . -> . (the replay's frame step). A chord presses both.
         public static Key[] KeysOf(string hintKey)
         {
             string k = OuGlyphs.KeyboardName(hintKey)?.Trim();

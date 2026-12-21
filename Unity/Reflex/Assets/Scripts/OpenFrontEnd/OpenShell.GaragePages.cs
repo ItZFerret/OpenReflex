@@ -519,7 +519,7 @@ namespace Reflex.Port.OpenFrontEnd
             GarageHideNumberRow("HIDE NAME · GEAR", "garage-hide-gear-name", () => ReflexPlateText.HideNameSetting, v => ReflexPlateText.HideNameSetting = v, OpenGarageStage.Shot.Torso, "GEAR NAME");
             GaragePlateColorCard(0);
             GaragePlateColorCard(1);
-            GarageNote("NAME is the motocard's (the hub, the results); NATION puts your flag left of it. JERSEY NAME and NUMBER are printed on your jersey and plates. HIDE NUMBER leaves the number off your bike's plates or your jersey / chest protector, HIDE NAME leaves the jersey name off (for gear skins that print their own), in races too. NAME COLOR and NUMBER COLOR paint the name and the number on your jersey / chest protector, each its own color or gradient, with or without the gear's outline; saved replays keep them.");
+            GarageNote("NAME is the motocard's (the hub, the results); NATION puts your flag left of it. JERSEY NAME and NUMBER are printed on your jersey and plates. HIDE NUMBER leaves the number off your bike's plates or your jersey / chest protector, HIDE NAME leaves the jersey name off (for gear skins that print their own), in races too. NAME COLOR and NUMBER COLOR paint the name and the number on your jersey / chest protector, each its own color or gradient, with or without the gear's outline.");
         }
 
         /// NATION: a card with the nation's flag and name; A opens the NATION level (every nation, NONE first).

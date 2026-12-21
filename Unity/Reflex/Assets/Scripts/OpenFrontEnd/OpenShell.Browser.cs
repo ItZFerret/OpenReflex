@@ -131,7 +131,7 @@ namespace Reflex.Port.OpenFrontEnd
                 _browseEvent = last ?? ModeEvents.FirstOrDefault();
             }
             if (_browse == null || (_browse[0] != '*' && !ModeEvents.Any(e => e.Group == _browse))
-                || (OpenContent.GameOfCode(_browse) is OpenContent.Game bg && bg != OpenContent.Game.Custom && !ModeEvents.Any(e => e.Game == bg))) _browse = _browseEvent == null ? BrowseAll : OpenContent.GameCode(_browseEvent.Game);   // (the picker starts on every event: a search looks through them all)
+                || (OpenContent.GameOfCode(_browse) is OpenContent.Game bg && bg != OpenContent.Game.Custom && !ModeEvents.Any(e => e.Game == bg))) _browse = _browseEvent == null ? BrowseAll : OpenContent.GameCode(_browseEvent.Game);
             Clear(Screen.Browser);
             _layer.AddToClassList("mxa-dim");
             MusicTier(_freeRide ? 5 : 3);   // EventSelect:Start (tier 3); free ride goes straight to its locations (LocationSelect: 5)
