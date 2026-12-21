@@ -284,23 +284,23 @@ ignores it; 7 grips like the fill's 2). The cell of (x, z) is floor(512 u) x 512
 inside each zone is reset, one set down at the same point with x and z swapped is not. Fairview and Lincoln have zones (their rows of
 `UxTrackOptions.Table`). Fairview (UxBuildTrack/9): `fairview-top-straight` (685 cells, the infield crossed from the water-pit lane onto the top straight) and
 `fairview-bowl` (124 cells, the inside of the bottom-left bowl up to the main race line's inner edge, the game's own track edge along
-the berm crest, and up to the pop-down bales: north of them is the start lane on lap 1), the cuts of the 0:54.804 mx450f leaderboard
-lap and the crest line above the rock garden; no other lap of the board enters either zone. Three of the inside line's respawn spots lie
+the berm crest, and up to the pop-down bales: north of them is the start lane on lap 1), the cuts of a recorded 0:54.804 mx450f
+lap and the crest line above the rock garden; no other recorded lap enters either zone. Three of the inside line's respawn spots lie
 in the bowl's zone: the core moves a respawn on reset terrain onto the node's centre (`rx_race_stub_respawn_point`). The reset puts the
 rider at his progress node; the core walks a reset on a custom track back past no-respawn nodes (`rx_race_stub_respawn_point`), since
 Fairview's bowl and the straight after it are flagged for 26 nodes in a row (`deck_norespawn`). The other tracks' files are unchanged.
 Lincoln Memorial Arena (UxBuildTrack/10, 2026-12-07): `lincoln-log-whoops` (1,316 cells, x -300 ... -206, z 94 ... 150, both edges where the owner drew them: from just past the first cross log, so a wide landing off the table is not reset), the left border
 log of the left-hand straight's log whoops (x -208.5 ... -204.5, a smooth top 2.4 ft up, 1 - 5 ft outside the track's edge) and the flat
-ground beyond it. The 0:50.759 mx450f leaderboard lap jumps off the table before the whoops onto that log's line and follows it past
-every cross log (in the zone from 22.2 to 22.5 s); the other 25 laps of Lincoln's boards stay 7.4 ft or more inside the zone's edge,
+ground beyond it. A recorded 0:50.759 mx450f lap jumps off the table before the whoops onto that log's line and follows it past
+every cross log (in the zone from 22.2 to 22.5 s); the other 25 recorded laps of Lincoln stay 7.4 ft or more inside the zone's edge,
 which runs along the log's middle, 2.7 ft outside the race line's left edge. The nodes of the whoops (section 1, 61 - 67) are
 flagged no respawn, so the core's walk back restarts the rider on node 60, at the foot of the table before the first log (read from
 the track's flags and the core's code; not yet ridden). Only Lincoln's track files change.
 
 **UxBuildTrack/11 (2026-12-14): the Loading Compound Race's rebuild offered again.** PR #188 rebuilt `compound-race` with walls of stock
-tuff blocks in place of its yellow stakes (`UxAuthored.Markers.cs` `BlockWalls`) and both board tables took only the rebuild's hash, but
+tuff blocks in place of its yellow stakes (`UxAuthored.Markers.cs` `BlockWalls`), but
 PORT stayed /10, so a /10 import of the old build counted as this version's (`UntamedImporter.SameTrackFiles`) and the import screen
-never asked for a re-import while its laps were refused. /11 changes no converter output: only compound-race's track files differ from
+never asked for a re-import. /11 changes no converter output: only compound-race's track files differ from
 /10's, so `SameTrackFiles` takes /10 for every other track (and leaves compound-race out of the /9 and /8 lines), and `Outdated` compares a
 /10 compound-race's `.dx9` files with the tested build's: the yellow stakes' are outdated, the rebuild's are not. Every track's two build
 records (`work/build_info.json`, `work/build_stages.json`) carry the new string (`tests/untamed_convert/check/expected.txt`); no track file
@@ -317,8 +317,7 @@ entity that is in neither (the national's, freestyle compound's and supermoto co
 820 to 2,085 kept entities a world), while what those courses share with free ride is in the FreeRide sub-scene under the same ids
 and stays. All ten free ride maps change. The people of those sub-scenes go with them (UxFrAnim places none of this rule). The roaming riders still
 ride the opencross laps and the waypoint route, and the event tracks (`-opx`, `-wp`) are unchanged. `SameTrackFiles` takes the older
-versions for every track but the ten free ride maps. The free ride maps have no leaderboards:
-no board hash changes, no Worker deploy.
+versions for every track but the ten free ride maps.
 
 ```csharp
 using (var disc = UxDisc.Open(discImageOrFolder))

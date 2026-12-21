@@ -2,7 +2,8 @@
 # build_windows_player_win.sh -- the Windows x64 open player built ON WINDOWS (Git Bash + WSL): builds/windows-player/OpenReflex/.
 # The same steps as build_windows_player.sh (the macOS host's), with this machine's tools:
 #   the core     core/tools/build_windows.sh under WSL (Ubuntu with mingw-w64 make python3; the public README's "Building on Windows"),
-#                into builds/windows-core. The MinGW zlib: $REFLEX_WINDOWS_DEPS (a WSL path), default ~/reflex-deps in WSL.
+#                into builds/windows-core. The MinGW zlib: $REFLEX_WINDOWS_DEPS (a WSL path), default builds/windows/plugin/deps
+#                (where the README's step 3 installs it).
 #                Compiler: gcc (RX_WIN_CC=gcc: the MinGW-w64 GCC alone, build_windows.sh's fallback toolchain), unless RX_WIN_CC says
 #                clang. The macOS host builds with Homebrew's LLVM clang (about 1.4x faster code, bit-identical results); Ubuntu's
 #                clang 21 does not compile against Ubuntu's MinGW-w64 headers as build_windows.sh sets it up (vadefs.h:
@@ -40,13 +41,16 @@ WR="$(wslpath_of "$R")"
 CC="${RX_WIN_CC:-gcc}"
 mkdir -p "$R/builds"
 say "building the core in WSL ($DISTRO, $CC)"
-MSYS_NO_PATHCONV=1 wsl.exe -d "$DISTRO" -- bash -c "cd '$WR' && RX_WIN_CC=$CC RX_WIN_LLVM=\"\${RX_WIN_LLVM:-${RX_WIN_LLVM:-/usr/bin}}\" RX_BUILD_JOBS=\"\${RX_BUILD_JOBS:-\$(nproc)}\" bash core/tools/build_windows.sh '$WR/builds/windows-core' \"${REFLEX_WINDOWS_DEPS:-\$HOME/reflex-deps}\"" > "$R/builds/windows-core-build.log" 2>&1 \
+MSYS_NO_PATHCONV=1 wsl.exe -d "$DISTRO" -- bash -c "cd '$WR' && RX_WIN_CC=$CC RX_WIN_LLVM=\"\${RX_WIN_LLVM:-${RX_WIN_LLVM:-/usr/bin}}\" RX_BUILD_JOBS=\"\${RX_BUILD_JOBS:-\$(nproc)}\" bash core/tools/build_windows.sh '$WR/builds/windows-core' \"${REFLEX_WINDOWS_DEPS:-$WR/builds/windows/plugin/deps}\"" > "$R/builds/windows-core-build.log" 2>&1 \
 	|| { tail -25 "$R/builds/windows-core-build.log"; say "the core build failed (builds/windows-core-build.log)"; exit 1; }
 [ -f "$R/builds/windows-core/rxcore.dll" ] || { say "no builds/windows-core/rxcore.dll"; exit 1; }
 
 # ---- the staged project
 mkdir -p "$STAGE"
-robocopy "$(cygpath -w "$R/Unity/Reflex")" "$(cygpath -w "$STAGE")" //MIR //XD Temp Logs Builds Library //NFL //NDL //NJH //NJS //NP //R:1 //W:1 > /dev/null || [ $? -lt 8 ] || { say "staging the project failed"; exit 1; }
+# (the project's own top folders by full path: a bare name would also skip folders of that name under Assets; //XJ: the Mods
+# folder may be a junction to a player's Mods)
+SRC="$(cygpath -w "$R/Unity/Reflex")"; DST="$(cygpath -w "$STAGE")"
+robocopy "$SRC" "$DST" //MIR //XD "$SRC\Temp" "$SRC\Logs" "$SRC\Builds" "$SRC\Library" "$SRC\Mods" "$DST\Library" "$DST\Temp" "$DST\Logs" //XJ //NFL //NDL //NJH //NJS //NP //R:1 //W:1 > /dev/null || [ $? -lt 8 ] || { say "staging the project failed"; exit 1; }
 # ---- the player
 rm -rf "$OUT"; mkdir -p "$R/builds/windows-player"
 LOG="$R/builds/windows-player-build.log"; rm -f "$LOG"

@@ -23,3 +23,6 @@ Unity/Reflex/Assets/Scripts/Content/AliveImport/AliveBikeMaps.cs
 Unity/Reflex/Assets/Scripts/Content/UnleashedImport/UnJson.cs
 Unity/Reflex/Assets/Scripts/Content/UntamedImport/UxJson.cs
 Unity/Reflex/Assets/Scripts/Content/UntamedImport/UxCore.cs
+# the PS2 / Xbox model and texture readers UnDxg / UnDxt hand MX Unleashed files to
+Unity/Reflex/Assets/Scripts/Content/UnleashedImport/MxuPsg.cs
+Unity/Reflex/Assets/Scripts/Content/UnleashedImport/MxuPst.cs

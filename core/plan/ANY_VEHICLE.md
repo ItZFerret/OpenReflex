@@ -32,10 +32,10 @@ Open Unleashed's design, and where this follows it:
 | VEHICLE gets every machine on every tab | VEHICLE gets every vehicle type on every event |
 | OPP. VEHICLE: SAME = the machine's own group, or any group | CLASS: the vehicle's own class first, or any class |
 | single player only; online the host's allowed vehicles decide | single player only; online is unchanged |
-| a lap's board comes from what the ride loaded | the same, and an off-event ride is not kept or posted at all |
+| a lap's records come from what the ride loaded | the same, and an off-event ride's laps are not kept at all |
 | off by default | **on by default** (the request: no limits) |
 
-## Records and leaderboards
+## Records
 
 A setup is **off-event** (`OpenSetup.OffEvent`) when the vehicle's type is not one of the event type's own, or the class is not one of
 its own classes. Such a ride is told to the core before the event loads (`rx_session_set_any_vehicle`, `RxAnyVehicle`), and then, like
@@ -43,12 +43,11 @@ a scaled or a custom track:
 
 - no offline records, best laps or highlight progress (`rx_records_join`, `rx_highlight_add_progress`: the same gates as MAP SCALE);
 - every lap of the lap log carries mods bit 32 (`RX_LAP_MOD_ANY_VEHICLE`); `RxPractice.Invalid` refuses the lap as `ANY VEHICLE`, so it
-  is not YOUR BEST, keeps no ghost and is never posted (`RxLeaderboard.OnLap` returns on an invalid lap before posting). PRACTICE too.
-- the setup page says so: a line under the toggle, an `ANY VEHICLE · NO RECORDS` chip on the summary, and the LEADERBOARD block gives way
-  to a note. The LEADERBOARDS page's RACE GHOST / WATCH GHOST still take only the event's own vehicles (`OpenSetup.EventVehicleTypes`).
+  is not YOUR BEST and keeps no ghost (leaderboards are not part of this repository). PRACTICE too.
+- the setup page says so: a line under the toggle, and an `ANY VEHICLE · NO RECORDS` chip on the summary.
 
 A choice that is one of the event's own (every setup the original could make) is untouched: same lists first, same default, same
-records, same boards. The flag changes nothing of how the game runs; off (the default of the core) is the original bit for bit.
+records. The flag changes nothing of how the game runs; off (the default of the core) is the original bit for bit.
 
 ## Verified (2026-11-16, headless test player, `AnyVehicleProbe`)
 

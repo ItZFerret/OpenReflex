@@ -32,7 +32,7 @@ Options:
 
 Example (full run, about 7 s after the build):
 
-    tests/untamed_gear/run.sh "$TMP/uxgear" --disc "D:/GAME ISO AND ROMS/360/MX VS ATV Untamed" --gear all --check
+    tests/untamed_gear/run.sh "$TMP/uxgear" --disc "<disc folder or .iso>" --gear all --check
 
 `build.sh` compiles the foundation sources, the Untamed check sources and `sources.txt` with csc
 (Windows: VS Build Tools csc + .NET 8; macOS: the dotnet SDK's csc).

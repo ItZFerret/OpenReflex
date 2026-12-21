@@ -967,7 +967,7 @@ switch (comment `+ --hf-under-parts erase`); none had `on` or `client` before, s
   `NationalMb` unchanged (the seven files: 63.0 - 123.6 MB, each still within its estimate).
 - **Installed for the user's test:** each rebuilt national as `Mods/Tracks/Untamed/<short>-eraser` (the build's own mod.ini: the same
   names as before), the replaced folders (clearwater-v6, coyoteridge-v6, crawley-v6, crawleyb-v5, greenfield-v5, kittery-v5, lakewood-v5,
-  pinelakes-v6, splitoak-v6, splitoakb-v7, delsol-v8) moved to `mxa-launcher/clients/ItZFerret--reflex-releases/Mods-backup-2026-11-17`;
+  pinelakes-v6, splitoak-v6, splitoakb-v7, delsol-v8) moved to a `Mods-backup-2026-11-17` folder;
   Del Sol is delsol-eraser with its build's mod.ini ("Del Sol (Untamed)"). The fmx-v1 folders, the stadiums and Sutherlin are untouched.
 - **Measured** (one import per process through `UntamedImporter.Import`, .NET 8, 16 threads, the import test's `hide` part): Crawley
   Creek (2,048) 34.5 s, process peak 1.66 GB (hf under parts 2.1 s); Copper Valley (4,096, 16.4 M visible part samples, 10.5 M kept-ground
@@ -1045,8 +1045,8 @@ Found in the review, not fixed yet:
   dropped all 44 of Bedford's (the crews' `SC_CC_*` were kept): the riders found no clip. Not the event's missing location (the client's
   title card only). The two sets are now in `UxBase.ENGINE_ANIM_SETS`, roots of every race kit: the nationals and, by the user's decision
   (2026-11-20), the 14 race stadiums, which had the same gap (not the free-ride kits: freestyle arenas, worlds, compound). +0.36 MB a
-  package; database, package, sha256.txt and build_info.json change. The stadiums' new copies need their hashes on the Untamed boards
-  (RxUntamedBoards, the Worker's untamed.js), and Fairview / Lincoln leave `UntamedImporter.UnchangedBy7`. Community tracks and the Alive
+  package; database, package, sha256.txt and build_info.json change (leaderboards are not part of this repository), and Fairview /
+  Lincoln leave `UntamedImporter.UnchangedBy7`. Community tracks and the Alive
   nationals carry the clips.
 - **No drop-gate sound or activity cues** (not fixed): both bases drop the `RaceActivityAudioManagerRSData`, activity_cues.c's source of
   `ACTIVITY_NATIONALS/ACTIVITY/DROP_GATE`.
@@ -1144,8 +1144,7 @@ and floodlights `claude/nat-banners-lights-d8a57b`, terrain `claude/nat-terrain-
 (`UxBuildTrack.cs`'s options) keeps both `ruts` and `lampGlow`. `check/run.sh` on the merged code: no gate failed, hash rows only; the
 14 stadiums (the gate riders' clips), the 12 nationals and the 4 freestyle worlds changed, rbwcenter, southbend, thqspectrum, westlake and
 compound did not (`UnchangedBy7`). expected.txt and `TestedBuild` regenerated. Still open: Copper Valley's lilac far scenery, the fence
-banners under DXT1, the noisy light-pole texture (Clearwater, Greenfield), the drop-gate cue, the faceted heightfield from above, and the leaderboards' track
-hashes (`RxUntamedBoards.cs`, the Worker's `untamed.js`, a Worker deploy).
+banners under DXT1, the noisy light-pole texture (Clearwater, Greenfield), the drop-gate cue and the faceted heightfield from above.
 
 ## 6. Verification
 
@@ -1274,21 +1273,17 @@ Valid once M0 has confirmed that the merged reference rebuilds them.
   their practice, the stock levels (their Free Rides too) and the other layers (grip, dust, audio) are unchanged. Test:
   `core/tools/freeride_course_drag_test.sh [windows build dir]`.
 
-### Merged onto the soundtrack and the Untamed leaderboards (2026-11-15)
+### Merged onto the soundtrack (2026-11-15)
 
-M1-M10 were written on the 18-track importer; the branch they now live on also has the Untamed soundtrack import and the stadium
-leaderboards (`core/plan/UNTAMED_TRACKS.md` "The soundtrack", "Leaderboards").
+M1-M10 were written on the 18-track importer; the branch they now live on also has the Untamed soundtrack import
+(`core/plan/UNTAMED_TRACKS.md` "The soundtrack").
 
 - **`OpenShell.UntamedImport.cs`** keeps both: the SOUNDTRACK row (chosen, ALL / NONE, IMPORT n TRACKS + SOUNDTRACK, a soundtrack-only
   import, its result row) beside the track rows keyed by short name (29 then; 30 with Del Sol, M11), with the per-track library problems (`_untamedTrackProblem`,
   locked: the scan's worker fills it). The soundtrack still needs nothing of the Reflex game files, so a library that blocks every
   track leaves it importable.
-- **Leaderboards.** (Superseded 2026-12-10: the nationals have boards at their 85 % default scale, `UNTAMED_TRACKS.md` "Leaderboards".)
-  Not for the nationals (decided here; the plan's scope never had them): an imported national is an ordinary custom
-  track (`mod:<content id>:national`: YOUR BEST only, never posted); the browser's track page says the Untamed nationals aren't on the
-  leaderboards yet instead of asking for a re-import. The stadium boards are unchanged: the PORT bump to `UxBuildTrack/5` leaves every
-  stadium's and arena's track files as /4 wrote them, so the 14 hashes of `RxUntamedBoards` (and the Worker's `untamed.js`) take /5
-  copies (`tracklist.mjs code` on a fresh /5 build: the same 14 hashes).
+- **Leaderboards** are not part of this repository. The PORT bump to `UxBuildTrack/5` leaves every stadium's and arena's track
+  files as /4 wrote them.
 - **Tests.** The import test's `quick` runs the stadiums (Norton, Lincoln), the soundtrack part (`music`, and the Alive soundtrack with
   `UX_ALIVE_ISO` / `REFLEX_FFMPEG`), then the nationals part (`nat`).
 

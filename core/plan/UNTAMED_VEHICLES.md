@@ -35,7 +35,7 @@ an Untamed machine cannot be drawn on a Reflex machine's nodes or scaled onto it
 A trophy truck rides in a **Pro 2 truck**'s slot (VehicleType 15, factory `TrophyTruck`, class file `truck2WD_vehicle`), a buggy in a
 **Super Buggy**'s (type 12, `Buggy`, `buggy_vehicle`): the importer takes the lowest VehicleModelId of that type in the player's Reflex
 tables (Reflex 1.6: 2 for the Pro 2 truck, 5 for the Super Buggy). Ownership, price, AI field and classes are that slot's. Each is an own class (like the Alive 50cc): garage sections
-`TROPHY TRUCK` / `OFFROAD BUGGY`, VEHICLE choices of their own (`OpenSetup.OwnTypes`), boards `untamed_trophy` / `untamed_buggy`.
+`TROPHY TRUCK` / `OFFROAD BUGGY`, VEHICLE choices of their own (`OpenSetup.OwnTypes`).
 
 ## Physics: own classes in the core
 
@@ -149,7 +149,7 @@ programs apply them (read from the disassembled Xenos shaders). Number plates ar
 | core: machine own classes | `core/game/phys_studio.c` / `.h`, probe `core/tools/untamed_class_probe.c` |
 | importer (Unity-free) | `Content/UntamedImport/UntamedVehicles*.cs`, test `tests/untamed_vehicles/` |
 | draw + pose | `Content/RxModBikes.cs` (manifest), `Content/ReflexBikeModel.RxMod.cs`, `OriginalWorld/RxMachinePose.cs`, `Content/BikeMods.cs` |
-| menus | `OpenFrontEnd/OpenShell.UntamedImport.cs` (UNTAMED VEHICLES rows), garage sections, `RxLeaderboardKeys` |
+| menus | `OpenFrontEnd/OpenShell.UntamedImport.cs` (UNTAMED VEHICLES rows), garage sections |
 
 ## Verified (2026-12-13)
 
@@ -188,5 +188,4 @@ programs apply them (read from the disassembled Xenos shaders). Number plates ar
 * The steering wheel model does not turn; number plates and Untamed's other tyre sets, bumpers and kits per model are not imported
   (each model comes with its default parts). The chassis collision proxy is the Reflex slot's.
 * Engine sound is the slot's (Pro 2 / Super Buggy), not Untamed's.
-* Boards `untamed_trophy` / `untamed_buggy`: client and Worker source only, **not deployed** (laps are refused as "bad vehicle" until then).
 * Sand rails, monster trucks, golf carts and the Rhino are not imported.

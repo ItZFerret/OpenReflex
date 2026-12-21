@@ -131,11 +131,11 @@ Open Unleashed's Physics Studio, made for Reflex's physics. A port addition, not
   no window, and falls that do not come from the checker (collisions), are the original's. A toggle row on both CRASHES pages.
 - **No records, no ghosts**: any crash value set in the session (a later revert included; `g_rx_ps_wreck_tainted`, cleared by
   rx_session_create) marks every lap with `RX_LAP_MOD_CRASHES` (64). The client refuses such laps and waypoint runs as "CRASH VALUES
-  CHANGED" (RxPractice.Invalid / RxWaypointRun.Invalid; `RxPhysicsStudio.EventCrashes` for the client's own word): not kept, not
-  posted, no ghost, STOCK or OPEN.
+  CHANGED" (RxPractice.Invalid / RxWaypointRun.Invalid; `RxPhysicsStudio.EventCrashes` for the client's own word): not kept, no
+  ghost, STOCK or OPEN.
 - **Who**: the riders of the local players (rider + 0x1f0 >= 0), every rider with `all_vehicles`. Never in the MotoSkills tutorials
-  (`g_rx_ps_tutorial`, set by rx_session_tutorial_start: the wreck avoidance lesson needs the original's). Offline only: an online
-  session's host config has its crash values taken out (OnlineService.ApplyHostPhysics).
+  (`g_rx_ps_tutorial`, set by rx_session_tutorial_start: the wreck avoidance lesson needs the original's). Offline only (online play is not part of
+  this repository).
 - **Config**: core text `w <id> <factor>`; JSON `"crashes": [{"id", "value"}]`, written only when set. The catalog sends them as `W`
   lines (id, label, default, min, max, description). They are **not** in the paramSet hash: existing configs and share codes stay
   valid, and a client or core that does not know them ignores them. A config with only crash values is a config with changes (badge,

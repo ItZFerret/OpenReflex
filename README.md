@@ -1,7 +1,7 @@
 # OPEN REFLEX
 
-OPEN REFLEX is a fan-made, open source re-implementation of **MX vs ATV Reflex** (THQ / Rainbow Studios, 2009) for macOS and
-Windows. The game's logic is hand-written C (`core/`, the "OPEN REFLEX core") that reads the original game's own files; Unity 6
+OPEN REFLEX is a fan-made, open source re-implementation of **MX vs ATV Reflex** (THQ / Rainbow Studios, 2009) for macOS,
+Windows and Linux (experimental). The game's logic is hand-written C (`core/`, the "OPEN REFLEX core") that reads the original game's own files; Unity 6
 (`Unity/Reflex`) draws it, plays its audio and runs its menus.
 
 > **Not affiliated with, endorsed by or sponsored by THQ Nordic, Rainbow Studios or any rights holder.** MX vs ATV and Reflex are
@@ -159,7 +159,12 @@ core/tools/build_linux_player.sh
 It needs Unity's "Linux Build Support (Mono)" module (Unity Hub > Installs > Add modules) and zig (`pip install ziglang`),
 which compiles the core against a fixed glibc (2.31). The player lands in `builds/linux-player/OpenReflex/`
 (`OpenReflex.x86_64`); the script's header lists the optional ffmpeg. `core/tools/linux_core_test.sh` checks the built core
-on a Linux machine or inside WSL. On Windows, `core/tools/build_windows_player_win.sh` runs the Windows steps above in one go.
+on a Linux machine or inside WSL.
+
+On Windows, `core/tools/build_windows_player_win.sh` (Git Bash) builds the Windows player: the core in WSL (step 4) and the
+player from a staged copy of the project (step 6). It needs the tools of step 1, the zlib of step 3 in `builds/windows/plugin/deps` (or
+`REFLEX_WINDOWS_DEPS`, a WSL path) and an LGPL ffmpeg (BtbN's build unpacked under `builds/thirdparty/ffmpeg-win64`, or
+`REFLEX_FFMPEG_DIR`): it stops if none is found.
 
 The Linux player is **experimental**: it starts, shows the menus and loads a track in a virtual machine, but it has had
 little riding on real Linux desktops yet. What is known so far:

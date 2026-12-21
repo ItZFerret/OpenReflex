@@ -283,25 +283,11 @@ drawn 20 ft under the ground for ever.
   (`TripleBale*`, `SingleBale*`, `TriangleBale*`) are still drawn but not solid; MC07 / MC08 are Free Ride only and keep
   their bales as static scenery.
 
-- **MX Unleashed (PS2 / Xbox, `UNL_Mxu*`)**: `tools/leaderboard/mx-unleashed-hashes.json` holds each level's two hashes (PS2 first, then
-  Xbox: both discs share a board) of a fresh converter run of each disc; the importer installs exactly the converter's files, so
-  `D:`-style scratch runs of `tests/mxunleashed_import` (`convert ... all`) hash the same as an import. Sign it together with the published
-  list (`tracklist.mjs sign <published tracks> tools/leaderboard/mx-unleashed-hashes.json <out>`). Policy: latest hash only (owner,
-  2026-12-18): a converter change that moves the files replaces both hashes, and older imports must be re-imported to post. Done so
-  again on 2026-12-20 for the 22 nationals (MxuScenery 7) and the 5 free ride maps (MxuScenery 8) after their look was redone; the 24
-  supercross levels (MxuScenery 6) kept their hashes then. Later the same day the 24 supercross levels (MxuScenery 9: the PS2 pictures
-  upright there too) were replaced the same way (owner: latest hash only). Before signing, remove every level whose hashes changed since
-  the last publish from the copy of the published list.
-- **MX vs ATV Unleashed race levels after race route version 3 (PR #201)**: `tools/leaderboard/unleashed-hashes.json` holds the new hash of
-  each of the 41 race levels with a board (national, supercross, supermoto), measured 2026-12-18 by the in-game importer itself
-  (`REFLEX_UNLEASHED_IMPORT="<Unleashed folder>|all"` in a batch-mode editor whose `game-files-location.txt` named a scratch copy of the
-  library, so the shared library was not touched; the hook logs `RxTrackHash.Compute` of each installed `.rxtrack`). A re-import gives the
-  same hashes. All 41 differ from the 2026-11-15 list; the freestyle and machine challenge levels have no board, and FS09-FS13, MC01 and MC03
-  did not change at all. `UNL_Nat03` keeps its old hashes and adds the new one (owner, 2026-12-15). For the other 40 the owner decides when
-  signing: **keep old + add new** signs the published list with this file
-  (`tracklist.mjs sign <published tracks> tools/leaderboard/unleashed-hashes.json tools/leaderboard/mx-unleashed-hashes.json <out>`);
-  **latest hash only** signs the same files after removing those 40 levels from the copy of the published list (never sign without the
-  published list: that would drop the Reflex, freestyle and machine challenge levels). A release before 1.8.0 cannot read route version 3.
+- **Converter changes and the installed files** (leaderboards are not part of this repository): the importer installs exactly the
+  converter's files, so scratch runs of `tests/mxunleashed_import` (`convert ... all`) write the same files as an import. The MX
+  Unleashed levels' files changed with MxuScenery 7 and 8 (the nationals and free ride maps, 2026-12-20) and 9 (the supercross levels).
+  The MX vs ATV Unleashed race levels' files changed with race route version 3 (PR #201; FS09-FS13, MC01 and MC03 did not change), so
+  older imports are re-imported. A release before 1.8.0 cannot read route version 3.
 ### The in-game importer (2026-11-15)
 
 GAME LIBRARY > MX vs ATV UNLEASHED converts the player's own Unleashed (PC) files, or an Open Unleashed install, into `Tracks/UNL_<id>.rxtrack`
@@ -318,8 +304,8 @@ of the game library. It is the Python pipeline of `tools/unleashed` (a fresh `im
   each level's content hash (64 of 64 in 196 s on this Mac, every hash equal to the Python reference's).
 - **Not the same as the developer's touched-up levels**: the importer writes what current tools write. The 34 stadium and supermoto levels
   of the developer's install carry Untamed ground pictures (`ground-*.rximage`, from the deleted track audit tools) and `level.json` differs
-  on all 64, so their content hashes differ; terrain, collision and race line are equal. The signed track list holds both.
-- A change of the converter changes the hashes: rerun the test, hash the output (`tests/rxarchive/build.sh <scratch> tch`), sign and publish.
+  on all 64, so their content hashes differ; terrain, collision and race line are equal.
+- A change of the converter changes the hashes: rerun the test, hash the output (`tests/rxarchive/build.sh <scratch> tch`).
 
 ## Rider gear
 
@@ -475,7 +461,7 @@ The CPU network in the headless test: 451 s for the 279 textures (16 threads, .N
 maps, 23.6 MB, PASS (15791 checks); `--enhance cpu --install` PASS (16212 checks, every map 4x, `enhanced` the network's Id, the
 states against the classic and the network Id); `--enhance classic --install` PASS; `--enhance nearest2` PASS; two runs
 byte-identical. Pictures (garage front / back / side of five outfits, mixed outfits, a stock reference, riding on StonePoint, the
-chest logo at the disc's size and enhanced, the import screen) on the converting machine in `D:\unl-gear\stage2`.
+chest logo at the disc's size and enhanced, the import screen) stayed on the converting machine.
 
 **Not done:** the AI riders' gear, the pro riders' suits (not on the PC disc), the mud overlays (Reflex dirties the rider its own
 way), the gloves (Reflex's stay), online (other players see the stock gear). Not seen: a player build's import time, macOS / Linux
@@ -488,7 +474,7 @@ goggles 128 x 128; 283 colour textures in all, 21.7 million source pixels). On R
 import enlarges every colour texture 4x on the player's machine (suit 2048 x 1024, helmet and boots 1024 x 1024, goggles
 512 x 512) through `IUnGearEnhancer` (`Content/UnleashedImport/UnGearEnhance.cs`, the contract the Unity-free converter calls).
 
-**Method** (chosen by side-by-side sheets of logos, text, edges and fabric on the real textures; sheets in `D:\unl-gear\enh\sheets`
+**Method** (chosen by side-by-side sheets of logos, text, edges and fabric on the real textures; sheets kept
 on the machine that chose it): Real-ESRGAN's small SRVGGNetCompact network (`realesr-general-x4v3`, 32 convolutions, BSD-3-Clause)
 with its `wdn` denoise twin blended in at 0.5. Compared: a classical pipeline (bilateral deblock, Lanczos/bicubic, unsharp: still
 soft and blocky), `realesr-animevideov3` (painterly, softer text), the general model alone (sharpest, but invents streaks in the

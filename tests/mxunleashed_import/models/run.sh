@@ -1,11 +1,11 @@
 #!/bin/sh
-# tests/mxunleashed_import/models/run.sh <scratch dir> [extracted root] [pc reference root]
+# tests/mxunleashed_import/models/run.sh <scratch dir> <extracted root> <pc reference root>   (MXU_TOOLS=<study tools folder>)
 # The MX Unleashed (PS2) model / texture / material readers (MxuPsg, MxuPst, MxuPsm: built outside Unity by build.sh) on the files of
-# an extracted disc (default D:/mxu-re/x: <id>/geom/*.psg, tex/*.pst|*.psm ...) and against the PC game's files (default D:/mxu-re/ref):
+# an extracted disc (<extracted root>: <id>/geom/*.psg, tex/*.pst|*.psm ...) and against the PC game's files (<pc reference root>):
 #   1. scan   every .psg parsed (through UnDxg.Parse) and read the way UnScenery reads a model, every .pst decoded (through UnDxt.Decode;
 #             the 0 byte ones refused), every .psm rewritten and read as an INI
-#   2. dump   every MXU_STEP-th (default 1: all) .psg and .pst against the Python decoders of the study (MXU_TOOLS, default
-#             D:/mxu-re/tools: psg.py, pst.py; numpy): counts, bounds, MD5 of positions / normals / uvs / colours / palette slots /
+#   2. dump   every MXU_STEP-th (default 1: all) .psg and .pst against the Python decoders of the study (MXU_TOOLS, required:
+#             a folder with psg.py, pst.py; numpy): counts, bounds, MD5 of positions / normals / uvs / colours / palette slots /
 #             triangles, MD5 of the RGBA pixels
 #   3. pc     the models both games have: bounds, triangle counts, winding, vertex colours against UnDxg.Parse of the PC .dxg
 #   4. psm    the materials both games have: the pass states UnScenery reads, MxuPsm.ToDxm against the PC .dxm
@@ -13,8 +13,8 @@
 # Nothing outside <scratch> is written. Exit 0: MXU MODEL TESTS PASS.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
-S=${1:?scratch dir}; X=${2:-D:/mxu-re/x}; REF=${3:-D:/mxu-re/ref}
-TOOLS=${MXU_TOOLS:-D:/mxu-re/tools}; STEP=${MXU_STEP:-1}; PY=${PYTHON:-python -I}
+S=${1:?scratch dir}; X=${2:?extracted root}; REF=${3:?pc reference root}
+TOOLS=${MXU_TOOLS:?MXU_TOOLS must name the folder with psg.py and pst.py}; STEP=${MXU_STEP:-1}; PY=${PYTHON:-python -I}
 mkdir -p "$S"
 sh "$HERE/build.sh" "$S" > /dev/null
 case "$(uname -s)" in
