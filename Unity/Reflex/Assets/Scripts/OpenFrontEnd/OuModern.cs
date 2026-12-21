@@ -169,7 +169,8 @@ namespace Reflex.Port.OpenFrontEnd
     {
         public enum Device { Keyboard, Xbox, PlayStation }
 
-        /// The device whose buttons are shown: CONTROLLER GLYPHS (Options), AUTO follows the device used last (OuDevice).
+        /// The device whose buttons are shown: CONTROLLER GLYPHS (Options); AUTO: the device used last (OuDevice.PadLast: a pad's button,
+        /// stick or d-pad, or a key, mouse click or mouse move), the keyboard's when no pad is connected.
         public static Device Current
         {
             get
@@ -180,7 +181,7 @@ namespace Reflex.Port.OpenFrontEnd
                     case 2: return Device.Xbox;
                     case 3: return Device.PlayStation;
                 }
-                if (!OuDevice.PadLast) return Device.Keyboard;
+                if (!OuDevice.PadLast || !OuDevice.AnyPad) return Device.Keyboard;
                 return PadIsPlayStation() ? Device.PlayStation : Device.Xbox;
             }
         }
@@ -197,6 +198,38 @@ namespace Reflex.Port.OpenFrontEnd
             return false;
         }
 
+        /// The pad's buttons are drawn as a PlayStation pad's: CONTROLLER GLYPHS PLAYSTATION, or AUTO with a DualShock / DualSense in use.
+        /// (For the original-style pages, which show a pad's buttons whenever a pad is connected.)
+        public static bool PlayStationPad
+        {
+            get
+            {
+                int s = ReflexSettings.GlyphStyle;
+                return s == 3 || s == 0 && PadIsPlayStation();
+            }
+        }
+
+        static readonly Dictionary<string, Texture2D> psPictures = new Dictionary<string, Texture2D>();
+
+        /// The PlayStation picture (Textures/Ps*.png, tools/gen_ps_glyphs.py) of the pad button KeyBind_Core.xml puts a UI action on
+        /// (Accept, Back, Toggle, Misc, Start, Select; the button legend's lower-case names too); null for another action.
+        public static Texture2D PsPicture(string action)
+        {
+            string n;
+            switch (action?.ToLowerInvariant())
+            {
+                case "accept": n = "PsCross"; break;
+                case "back": n = "PsCircle"; break;
+                case "toggle": n = "PsSquare"; break;
+                case "misc": n = "PsTriangle"; break;
+                case "start": n = "PsOptions"; break;
+                case "select": case "dev": n = "PsCreate"; break;
+                default: return null;
+            }
+            if (!psPictures.TryGetValue(n, out var t) || !t) psPictures[n] = t = Resources.Load<Texture2D>("OpenFrontEnd/Textures/" + n);
+            return t;
+        }
+
         public static string Submit => Current == Device.Keyboard ? "Enter" : Current == Device.Xbox ? "A" : "Cross";
         public static string Cancel => Current == Device.Keyboard ? "Esc" : Current == Device.Xbox ? "B" : "Circle";
         public static string Alt => Current == Device.Keyboard ? "F" : Current == Device.Xbox ? "Y" : "Triangle";
@@ -206,6 +239,14 @@ namespace Reflex.Port.OpenFrontEnd
         /// The garage's TEST RIDE: T, the pad's X / Square. A hint stores "T" (Retarget follows the device from it).
         public static string TestRide => Current == Device.Keyboard ? "T" : Current == Device.Xbox ? "X" : "Square";
         public static string Move => Current == Device.Keyboard ? "Arrows" : "D-pad";
+        /// WATCH GHOST's previous / next rider.
+        public static string DpadLeft => Current == Device.Keyboard ? "Z" : "D-pad ←";
+        public static string DpadRight => Current == Device.Keyboard ? "C" : "D-pad →";
+        public static string DpadLeftRight => Current == Device.Keyboard ? "Z / C" : "D-pad ←→";
+        /// WATCH GHOST's camera.
+        public static string DpadUpDown => Current == Device.Keyboard ? "V" : "D-pad ↑↓";
+        /// (w-ghostpad) WATCH GHOST's controller overlay: I, the right stick's click.
+        public static string WatchInputs => Current == Device.Keyboard ? "I" : "R3";
         /// The garage's camera: the right stick turns it, the triggers zoom.
         public static string Look => Current == Device.Keyboard ? ", ." : Current == Device.Xbox ? "R Stick" : "R Stick";
         public static string Zoom => Current == Device.Keyboard ? "- +" : Current == Device.Xbox ? "LT / RT" : "L2 / R2";
@@ -217,6 +258,11 @@ namespace Reflex.Port.OpenFrontEnd
             new[] { "Q / E", "LB / RB", "L1 / R1" }, new[] { ", .", "R Stick", "R Stick" }, new[] { "- +", "LT / RT", "L2 / R2" },
             new[] { "T", "X", "Square" },   // the garage's TEST RIDE (keyboard T; after the Find family, so "X" keeps meaning Find)
             new[] { "Esc", "Menu", "Options" },   // the pause (after the Cancel family: "Esc" keeps meaning Cancel; a hint stores "Menu")
+            new[] { "Left", "LB", "L1" }, new[] { "Right", "RB", "R1" }, new[] { "Space", "View", "Create" },   // WATCH GHOST's rewind / forward / restart
+            new[] { "C", "X", "Square" },   // WATCH GHOST's camera to YOUR BEST (after the Find family: "X" keeps meaning Find)
+            new[] { "Z", "D-pad ←", "D-pad ←" }, new[] { "C", "D-pad →", "D-pad →" },   // WATCH GHOST's previous / next rider (a hint stores the pad's name)
+            new[] { "V", "D-pad ↑↓", "D-pad ↑↓" },   // WATCH GHOST's camera
+            new[] { "I", "R3", "R3" },   // (w-ghostpad) WATCH GHOST's controller overlay
         };
 
         /// The name on the device in use of the action whose name on some device is key (unknown names stay).
@@ -228,17 +274,57 @@ namespace Reflex.Port.OpenFrontEnd
             return key;
         }
 
-        /// The style class of a pad button's cap ("mxa-key-a" ...), null for a keyboard key.
-        public static string CapClass(string key)
+        /// The keyboard's name of the action whose name on some device is key (unknown names stay): what a click on its hint presses.
+        public static string KeyboardName(string key)
+        {
+            if (key == null) return key;
+            foreach (var f in Families) if (Array.IndexOf(f, key) >= 0) return f[0];
+            return key;
+        }
+
+        /// A small key cap's PlayStation symbol (the search boxes' Square: a keyboard-style cap on every other device), with a leading space;
+        /// empty for any other name.
+        public static string PsFaceClass(string key)
         {
             switch (key)
             {
-                case "A": case "Cross": return "mxa-key-pad mxa-key-a";
-                case "B": case "Circle": return "mxa-key-pad mxa-key-b";
-                case "X": case "Square": return "mxa-key-pad mxa-key-x";
-                case "Y": case "Triangle": return "mxa-key-pad mxa-key-y";
-                case "LB / RB": case "L1 / R1": case "LT / RT": case "L2 / R2": return "mxa-key-pad mxa-key-shoulder";
-                case "Menu": case "Options": case "D-pad": case "R Stick": return "mxa-key-pad mxa-key-menu";
+                case "Cross": case "Circle": case "Square": case "Triangle": return " " + CapClass(key);
+            }
+            return "";
+        }
+
+        /// Every class CapClass can give, so a cap that is redrawn in place can drop the old device's (OwnKeyGlyphs).
+        public static readonly string[] CapClasses =
+        {
+            "mxa-key-pad", "mxa-key-a", "mxa-key-b", "mxa-key-x", "mxa-key-y", "mxa-key-menu", "mxa-key-shoulder",
+            "mxa-key-ps", "mxa-key-ps-face", "mxa-key-ps-cross", "mxa-key-ps-circle", "mxa-key-ps-square", "mxa-key-ps-triangle",
+        };
+
+        /// The style class of a pad button's cap ("mxa-key-a" ...), null for a keyboard key. A PlayStation face button is drawn as its
+        /// symbol (OuModern.uss .mxa-key-ps-face: the picture of Textures/PsCross.png ..., the name hidden), the PlayStation pad's other
+        /// buttons as dark caps with their names (.mxa-key-ps); a name both pads share (D-pad, R Stick, R3) follows the device in use.
+        public static string CapClass(string key)
+        {
+            const string Ps = " mxa-key-ps";
+            string shared = Current == Device.PlayStation ? Ps : "";
+            switch (key)
+            {
+                case "A": return "mxa-key-pad mxa-key-a";
+                case "B": return "mxa-key-pad mxa-key-b";
+                case "X": return "mxa-key-pad mxa-key-x";
+                case "Y": return "mxa-key-pad mxa-key-y";
+                case "Cross": return "mxa-key-pad mxa-key-a mxa-key-ps-face mxa-key-ps-cross";
+                case "Circle": return "mxa-key-pad mxa-key-b mxa-key-ps-face mxa-key-ps-circle";
+                case "Square": return "mxa-key-pad mxa-key-x mxa-key-ps-face mxa-key-ps-square";
+                case "Triangle": return "mxa-key-pad mxa-key-y mxa-key-ps-face mxa-key-ps-triangle";
+                case "LB / RB": case "LT / RT": return "mxa-key-pad mxa-key-shoulder";
+                case "L1 / R1": case "L2 / R2": return "mxa-key-pad mxa-key-shoulder" + Ps;
+                case "LB": case "RB": return "mxa-key-pad mxa-key-shoulder";   // (one of the pair: the leaderboards' vehicle chips)
+                case "L1": case "R1": return "mxa-key-pad mxa-key-shoulder" + Ps;
+                case "Menu": case "View": return "mxa-key-pad mxa-key-menu";
+                case "Options": case "Create": return "mxa-key-pad mxa-key-menu" + Ps;
+                case "D-pad": case "D-pad ←": case "D-pad →": case "D-pad ↑↓": case "D-pad ←→": case "R Stick": return "mxa-key-pad mxa-key-menu" + shared;
+                case "L Stick": case "RS": case "R3": return "mxa-key-pad mxa-key-menu" + shared;   // (REPLAY / PHOTO MODE's hints)
             }
             return null;
         }
