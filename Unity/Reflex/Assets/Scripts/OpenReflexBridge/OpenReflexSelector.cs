@@ -37,8 +37,6 @@ namespace Reflex.Port.RxCore.Bridge
         // ---- frames (the old signatures: ReflexPad, byte[256] DirectInput keys, pad mask)
         bool Submit(float dt, byte[] keys, ReflexPad[] pads, uint mask);
         void SubmitFrames(int frames, float step, byte[] keys, ReflexPad[] pads, uint mask);
-        /// (w-ghostpad) The input of every game frame run since the last call, appended in order (none: a driver that keeps no journal).
-        void DrainInputs(List<OriginalWorldRuntime.SubmittedInput> into);
         double Requested { get; }
         OriginalSimulation.Results Collect();
         void KeepResults();
@@ -157,7 +155,6 @@ namespace Reflex.Port.RxCore.Bridge
 
         public bool Submit(float dt, byte[] keys, ReflexPad[] pads, uint mask) => sim.Submit(dt, keys, pads, mask);
         public void SubmitFrames(int frames, float step, byte[] keys, ReflexPad[] pads, uint mask) => sim.SubmitFrames(frames, step, keys, pads, mask);
-        public void DrainInputs(List<OriginalWorldRuntime.SubmittedInput> into) { }
         public double Requested => sim.Requested;
         public OriginalSimulation.Results Collect() => sim.Collect();
         public void KeepResults() => sim.KeepResults();
@@ -213,19 +210,6 @@ namespace Reflex.Port.RxCore.Bridge
 
         public bool Submit(float dt, byte[] keys, ReflexPad[] padArray, uint mask) => sim.Submit(dt, keys, ToRx(padArray), mask);
         public void SubmitFrames(int frames, float step, byte[] keys, ReflexPad[] padArray, uint mask) => sim.SubmitFrames(frames, step, keys, ToRx(padArray), mask);
-
-        readonly List<OpenReflexSimulation.InputEntry> drained = new List<OpenReflexSimulation.InputEntry>();
-        public void DrainInputs(List<OriginalWorldRuntime.SubmittedInput> into)
-        {
-            sim.DrainInputs(drained);
-            foreach (var e in drained)
-                into.Add(new OriginalWorldRuntime.SubmittedInput
-                {
-                    ms = e.ms, frames = e.frames, padOn = e.padOn, keys = e.keys, mx = e.mx, my = e.my,
-                    pad = new ReflexPad { buttons = e.pad.buttons, leftTrigger = e.pad.left_trigger, rightTrigger = e.pad.right_trigger, lx = e.pad.lx, ly = e.pad.ly, rx = e.pad.rx, ry = e.pad.ry },
-                });
-            drained.Clear();
-        }
 
         RxPad[] ToRx(ReflexPad[] padArray)
         {

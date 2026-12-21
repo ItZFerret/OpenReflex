@@ -182,8 +182,6 @@ namespace Reflex.Port.OriginalWorld
         // MX (the runtime passes MX for a world without vehicle info): the game camera's steady distance measured headless (camera_distance_probe,
         // NAT_Concord / NAT_Stillwater / SX_Kingston, 35 ft/s): VISUAL 12.4 ft, GAME PLAY and USER 13.0 .. 13.2 ft (14.1 at 60 ft/s). 0: not measured
         static float Measured(int key) => key / 4 - 1 == 0 ? (key % 4 == 0 ? 12.4f : 13.1f) : 0f;
-        /// The measured steady distance of a key (0: not measured; ReflexChaseProfile's default BACK, w-watchghost).
-        public static float MeasuredHold(int key) => key >= 0 && key < HoldKeys ? Measured(key) : 0f;
 
         // the steady distance for this frame (0: not known yet); learns a vehicle / view without a measurement while it rides settled (dt 0: read only)
         static float Hold(int key, float gameDist, float settledFor, float dt)

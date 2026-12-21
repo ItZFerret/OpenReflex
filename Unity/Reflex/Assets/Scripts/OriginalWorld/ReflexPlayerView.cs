@@ -38,8 +38,6 @@ namespace Reflex.Port.OriginalWorld
         public Camera cam;
         public OriginalOnboardCamera onboard;
         public readonly ReflexCameraRig rig;
-        /// The first rider's view teaches WATCH GHOST's chase camera (OriginalWorldRuntime.LearnChase); null: never.
-        public System.Action<Vector3, Vector3, float> learnChase;
         /// What placed the camera last: 0 nothing / the game's camera as it is, 1 Dynamic FPV, 2 a custom preset's rig, 3 the follow camera.
         public int Pose { get; private set; }
         Vector3 cameraTarget, cameraForward = Vector3.forward, cameraVelocity;
@@ -121,7 +119,6 @@ namespace Reflex.Port.OriginalWorld
             var c = f.gameCamera;
             var forward = new Vector3(c.fx, c.fy, c.fz); var up = new Vector3(c.ux, c.uy, c.uz); var pos = new Vector3(c.px, c.py, c.pz);
             if (forward.sqrMagnitude < 0.5f || up.sqrMagnitude < 0.5f || !(c.fov > 0.05f && c.fov < 3f) || float.IsNaN(pos.x)) return false;
-            if (f.cameraMode == 0 && learnChase != null) learnChase(pos, forward, c.fov);
             var preset = f.preset;
             if (preset != null && rig.Apply(preset, RigFrame(f, pos, forward, up, c.fov), out var rigPos, out var rigRot, out float rigFov))
             {

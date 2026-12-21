@@ -114,8 +114,6 @@ namespace Reflex.Port.OpenFrontEnd
                     if (!Supports(runtime.EventUi)) { Close(); return; }
                     waiting = false; open = true; openedFrame = Time.frameCount;
                     try { Build(); ShowMain(lastMainFocus); } catch (Exception e) { Debug.LogException(e); Close(); }
-                    // (an online race or Free Ride: OnlineRide.PauseKeepsRunning) the world runs on under the page, without the rider's input (OwnMenuActive)
-                    if (open && runtime && KeepsWorldRunning != null && KeepsWorldRunning(runtime)) { runtime.paused = pausedBefore; AudioListener.pause = audioBefore; }
                 }
                 else if (Time.unscaledTime - waitStarted > 2f) Close();
                 return;
@@ -140,8 +138,6 @@ namespace Reflex.Port.OpenFrontEnd
             nav.Update(input);
         }
 
-        /// The world keeps running under the page (an online race or Free Ride, OnlineRide): asked once the page is built.
-        public static Func<OriginalWorldRuntime, bool> KeepsWorldRunning;
         public void Open()
         {
             if (Active || !CanOpen || ReflexOptions.IsOpen || ReflexOptions.ClosedFrame == Time.frameCount) return;
@@ -156,7 +152,6 @@ namespace Reflex.Port.OpenFrontEnd
                 AudioListener.pause = true;
                 Reflex.Port.Platform.ReflexCursor.Want(this, true);
                 try { Build(); ShowMain(lastMainFocus); } catch (Exception e) { Debug.LogException(e); Close(); }
-                if (open && runtime && KeepsWorldRunning != null && KeepsWorldRunning(runtime)) { runtime.paused = pausedBefore; AudioListener.pause = audioBefore; }
                 return;
             }
             waiting = true; waitStarted = Time.unscaledTime;

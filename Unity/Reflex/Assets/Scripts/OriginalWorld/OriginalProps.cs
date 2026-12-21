@@ -116,8 +116,6 @@ namespace Reflex.Port.OriginalWorld
         void Begin()
         {
             content = level.Content; propById.Clear(); scrollById.Clear(); movedSet.Clear(); hiddenSet.Clear(); matchedIds.Clear(); matched = 0; lock (gate) { lastCoreProps.Clear(); pending.Clear(); textureCount = 0; }
-            raceLayout = false; heldPoses.Clear(); heldLate.Clear();   // (a new level: the old one's held bales went with it)
-            gameRaceLayout = false;
             foreach (var inst in content.instances)
                 if (inst.transform && Array.IndexOf(PropTypes, inst.entityType) >= 0) propById[inst.entityId] = inst.transform;
             // an imported level's props drawn by its own scenery (Content/UnleashedBales.cs: MX Unleashed bales on stock tuff blocks)
@@ -147,13 +145,10 @@ namespace Reflex.Port.OriginalWorld
                         }
                         lock (gate)
                         {
-                            gameCount = Math.Max(0, total); bool race = false;
+                            gameCount = Math.Max(0, total);
                             for (int i = 0; i < Math.Min(total, coreProps.Length); i++)
                             {
                                 var p = coreProps[i];
-                                // (GameRaceLayout) a PopUpBale drawn, or a PopDownBale not drawn or its body switched off (the first thing its
-                                // trigger does; rx_session_props: 1 drawn, 8 a body, 16 the body enabled)
-                                if (p.kind == 1 ? (p.flags & 1) != 0 : p.kind == 2 && ((p.flags & 1) == 0 || (p.flags & 24) == 8)) race = true;
                                 p.CopyMatrix(coreMatrix);
                                 bool changed = !lastCoreProps.TryGetValue(p.entity_id, out var old) || (old.flags & 1) != (p.flags & 1);
                                 if (!changed) for (int j = 0; j < 16; j++) if (old.matrix[j] != coreMatrix[j]) { changed = true; break; }
@@ -162,7 +157,6 @@ namespace Reflex.Port.OriginalWorld
                                 lastCoreProps[p.entity_id] = update;
                                 pending[p.entity_id] = update;
                             }
-                            gameRaceLayout = race;
                         }
                     }
                     nativeMilliseconds = nativeMilliseconds == 0 ? watch.Elapsed.TotalMilliseconds : nativeMilliseconds * 0.95 + watch.Elapsed.TotalMilliseconds * 0.05;
@@ -218,8 +212,7 @@ namespace Reflex.Port.OriginalWorld
             var sim = runtime && runtime.Running ? runtime.SimDriver : null;
             if (sim != boundSim)
             {
-                if (raceLayout && boundSim != null) HoldRaceLayout(false);   // (the held world went: its successor draws the game's own bales)
-                boundSim = sim; wantAll = true; gameRaceLayout = false; lock (gate) lastCoreProps.Clear(); Interlocked.Exchange(ref queued, 0);
+                boundSim = sim; wantAll = true; lock (gate) lastCoreProps.Clear(); Interlocked.Exchange(ref queued, 0);
             }
             collectCore ??= w => Collect(w, true);
             collectLegacy ??= w => Collect(w, false);
@@ -240,7 +233,6 @@ namespace Reflex.Port.OriginalWorld
             {
                 if (!propById.TryGetValue(kv.Key, out var t) || !t) continue;
                 if (matchedIds.Add(kv.Key)) matched = matchedIds.Count;
-                if (raceLayout && heldPoses.ContainsKey(t)) { heldLate[kv.Key] = kv.Value; continue; }   // (held: the game's state kept for the release)
                 ApplyUpdate(kv.Key, t, kv.Value);
             }
 
@@ -284,66 +276,6 @@ namespace Reflex.Port.OriginalWorld
             if ((u.flags & ReflexPropsNative.FlagMoved) != 0) movedSet.Add(id); else movedSet.Remove(id);
             moved = movedSet.Count;
             SetHidden(t, (u.flags & ReflexPropsNative.FlagVisible) == 0);
-        }
-
-        // ---- The racing layout drawn over a world that only watches:
-        // the tuff blocks drawn as they stand once a lap race is
-        // under way.
-        // The start layout (bale_start, core/game/build_activity_records.c, a mode 1 race such as PRACTICE): every PopDownBale standing at
-        // its place, every PopUpBale hidden 5 below it. They change only when a vehicle leaves their LinkedTriggerID ("PopUpBaleTrigger")
-        // with the race InProgress (core/game/world_scene_handlers.c: PopDown lowered and hidden, PopUp raised to its place and drawn,
-        // fx_world.c bale_tick), and never back until the activity restarts; a held watch world never gets there, and no export moves an
-        // entity, so the layout of every flying lap is drawn here: PopDown hidden, PopUp at its scene placement and drawn. Drawing only (the
-        // watched ghost is posed from data, nothing collides); while held the game's reports for these props are kept, and the release puts
-        // back what was drawn before and then the game's reports that came meanwhile.
-        bool raceLayout; volatile bool gameRaceLayout;
-        /// The racing layout is held (HoldRaceLayout(true) took: the level was there).
-        public bool RaceLayoutHeld => raceLayout;
-        /// The running game's own tuff blocks have left the start layout (the open core's props, as of its last frame): a PopUpBale is drawn,
-        /// or a PopDownBale is not, or stands without its collision. Only a lap race under way gives it a meaning: a free ride draws neither.
-        public bool GameRaceLayout => gameRaceLayout;
-        struct HeldPose { public Vector3 position; public Quaternion rotation; public Vector3 scale; public bool hidden; }
-        readonly Dictionary<Transform, HeldPose> heldPoses = new Dictionary<Transform, HeldPose>();
-        readonly Dictionary<int, PropUpdate> heldLate = new Dictionary<int, PropUpdate>();
-
-        /// The racing layout held (on) or released (off: the game's own state drawn again). Main thread. On: the number of bales held.
-        public int HoldRaceLayout(bool on)
-        {
-            if (!on)
-            {
-                if (!raceLayout) return 0;
-                raceLayout = false;
-                foreach (var kv in heldPoses)
-                {
-                    var t = kv.Key; if (!t) continue; var h = kv.Value;
-                    t.SetPositionAndRotation(h.position, h.rotation); t.localScale = h.scale;
-                    SetHidden(t, h.hidden);
-                }
-                foreach (var kv in heldLate) if (propById.TryGetValue(kv.Key, out var t) && t) ApplyUpdate(kv.Key, t, kv.Value);
-                heldPoses.Clear(); heldLate.Clear();
-                return 0;
-            }
-            if (!level || level.Content == null) return 0;
-            if (level.Content != content) Begin();
-            raceLayout = true;
-            float ms = level.MapScale;   // MAP SCALE: the level matrix's translation in the scaled world (ApplyMatrix sets world values under the scaled root)
-            foreach (var inst in content.instances)
-            {
-                bool up = inst.entityType == "PopUpBaleRSData", down = inst.entityType == "PopDownBaleRSData";
-                if (!up && !down) continue;
-                var t = inst.transform;
-                if (!t || heldPoses.ContainsKey(t)) continue;
-                heldPoses[t] = new HeldPose { position = t.position, rotation = t.rotation, scale = t.localScale, hidden = IsHidden(t) };
-                if (up && inst.matrix != null && inst.matrix.Length >= 16)
-                {   // (raised: the scene placement, bale_positions' +0x1d0; its translation moved by MAP SCALE as OriginalSceneryModels.ScaledLevel does,
-                    // the axes left alone: the scenery root supplies the scale)
-                    var m = inst.matrix;
-                    if (ms != 1f) { m = (float[])m.Clone(); m[12] *= ms; m[13] *= ms; m[14] *= ms; }
-                    ReflexLevelContent.ApplyMatrix(t, m);
-                }
-                SetHidden(t, down);
-            }
-            return heldPoses.Count;
         }
 
         void SetScroll(Renderer r, Vector4 v)

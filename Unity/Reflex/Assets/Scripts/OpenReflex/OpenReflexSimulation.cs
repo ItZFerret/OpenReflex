@@ -850,41 +850,6 @@ namespace Reflex.Port.RxCore
             return CurrentPhase == Phase.Ready;
         }
 
-        // (w-ghostpad) The input journal: the input each game frame was given (the keys and pads of its rx_session_set_input), written by the
-        // simulation thread right after the frame ran, read by the ghost recorder (DrainInputs). One entry per job: the game frames it
-        // ran, the game time they covered in whole ms (the rest carried to the next entry), the first connected pad exactly as XInput
-        // reports it, the DirectInput scan codes of the keys held (ascending; one array shared by the entries until the keys change), the
-        // mouse counts the game took with the job (rx_session_set_mouse; a job that ran no frame carries them to the next).
-        public struct InputEntry { public int ms, frames; public RxPad pad; public bool padOn; public byte[] keys; public int mx, my; }
-        readonly object journalGate = new object();
-        readonly List<InputEntry> journal = new List<InputEntry>();
-        byte[] journalKeys = new byte[0];
-        double journalSeconds; long journalMs;
-        int journalMx, journalMy;   // the mouse handed to the game since the last entry (simulation thread)
-
-        void JournalInput(int frames, double seconds)
-        {
-            if (frames <= 0) return;
-            int n = 0; for (int i = 0; i < 256; i++) if ((jobKeys[i] & 0x80) != 0) n++;
-            bool same = n == journalKeys.Length;
-            if (same) { int k = 0; for (int i = 0; i < 256 && same; i++) if ((jobKeys[i] & 0x80) != 0) same = journalKeys[k++] == i; }
-            if (!same) { journalKeys = new byte[n]; int k = 0; for (int i = 0; i < 256; i++) if ((jobKeys[i] & 0x80) != 0) journalKeys[k++] = (byte)i; }
-            journalSeconds += Math.Max(0.0, seconds);
-            long total = (long)Math.Floor(journalSeconds * 1000.0 + 1e-6);
-            var e = new InputEntry { frames = frames, ms = (int)(total - journalMs), keys = journalKeys, mx = journalMx, my = journalMy };
-            journalMx = journalMy = 0;
-            journalMs = total;
-            for (int i = 0; i < 4; i++) if ((jobMask & (1u << i)) != 0) { e.pad = jobPads[i]; e.padOn = true; break; }
-            lock (journalGate)
-            {
-                if (journal.Count >= 4096) journal.RemoveRange(0, 2048);   // (nobody reads it: no lap being recorded)
-                journal.Add(e);
-            }
-        }
-
-        /// (w-ghostpad) The entries since the last call, appended to `into` in order.
-        public void DrainInputs(List<InputEntry> into) { lock (journalGate) { into.AddRange(journal); journal.Clear(); } }
-
         /// Queues one frame (the input of the next frame and the real time it covers); always accepted.
         public bool Submit(float dt, byte[] keys, RxPad[] pads, uint mask)
         {
@@ -1352,7 +1317,7 @@ namespace Reflex.Port.RxCore
                 int mdx = System.Threading.Interlocked.Exchange(ref mouseDx, 0), mdy = System.Threading.Interlocked.Exchange(ref mouseDy, 0);
                 int mw = System.Threading.Interlocked.Exchange(ref mouseWheel, 0), mf = System.Threading.Interlocked.Exchange(ref mouseFlags, 0);
                 if (mdx != 0 || mdy != 0 || mw != 0 || mf != 0)
-                    try { if (RxApiNative.rx_session_set_mouse(session, mdx, mdy, mw, (uint)mf) == 0) { MouseMessages++; journalMx += mdx; journalMy += mdy; } }
+                    try { if (RxApiNative.rx_session_set_mouse(session, mdx, mdy, mw, (uint)mf) == 0) MouseMessages++; }
                     catch (EntryPointNotFoundException) { hasMouseExport = false; }
             }
 
@@ -1372,7 +1337,6 @@ namespace Reflex.Port.RxCore
                 { Replay.RefreshWorker(session); if (Replay.Pending) break; }
             }
             r.framesRun = completedCalls;
-            JournalInput(completedCalls, r.dt);
             // PHYSICS STUDIO: the core's guard put a vehicle the config made diverge back on the file's values (the badge says so)
             if (!arenaImage && RxPhysicsStudio.EventActive && !RxPhysicsStudio.EventRestored)   // (one call per frame, only while a config rides; not the arena's ride)
                 try { RxPhysicsStudio.EventRestored = (RxPhysicsNative.ActiveBits(session) & 2) != 0; } catch (EntryPointNotFoundException) { }

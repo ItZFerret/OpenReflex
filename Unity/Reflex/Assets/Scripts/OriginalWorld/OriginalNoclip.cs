@@ -151,8 +151,8 @@ namespace Reflex.Port.OriginalWorld
             Fly(world.chaseCamera.transform, ref yaw, ref pitch, Pad(world), Keyboard.current, Mouse.current, Time.unscaledDeltaTime);
         }
 
-        /// One frame of the flight. spaceAndC false: Space and C are the caller's own keys (WATCH GHOST), E / Q alone rise and sink.
-        public static void Fly(Transform cam, ref float yaw, ref float pitch, Gamepad g, Keyboard kb, Mouse mouse, float dt, bool spaceAndC = true)
+        /// One frame of the flight.
+        public static void Fly(Transform cam, ref float yaw, ref float pitch, Gamepad g, Keyboard kb, Mouse mouse, float dt)
         {
             dt = Mathf.Min(dt, 0.1f);   // a hitch is not a teleport
             // look
@@ -173,7 +173,7 @@ namespace Reflex.Port.OriginalWorld
             if (kb != null)
             {
                 wish.x += Axis(kb.aKey, kb.dKey); wish.z += Axis(kb.sKey, kb.wKey);
-                wish.y += (spaceAndC ? Axis(kb.cKey, kb.spaceKey) : 0f) + Axis(kb.qKey, kb.eKey);
+                wish.y += Axis(kb.cKey, kb.spaceKey) + Axis(kb.qKey, kb.eKey);
                 fast |= kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
                 slow |= kb.leftAltKey.isPressed || kb.rightAltKey.isPressed;
             }

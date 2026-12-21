@@ -324,7 +324,7 @@ namespace Reflex.Port.Hud
         }
 
         // ------------------------------------------------------------------------------------------------ the compass
-        const float CompassW = 560f, CompassH = 72f, Ppd = 2.8f, CompassUnderBar = 4f;
+        const float CompassW = 560f, CompassH = 72f, Ppd = 2.8f;
         HudVector compassTicks; HudGroup gCompass; float compassHeading, drawnHeading = -999f;
         // the Waypoint race's gates (the original's compass, 005ff150): the next gate full, the one after it at 0.35; a gate past the strip's
         // edge sits on the edge as an arrow pointing the way to turn (the original pins its icon at 45 degrees)

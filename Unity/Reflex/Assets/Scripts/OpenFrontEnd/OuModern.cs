@@ -239,14 +239,6 @@ namespace Reflex.Port.OpenFrontEnd
         /// The garage's TEST RIDE: T, the pad's X / Square. A hint stores "T" (Retarget follows the device from it).
         public static string TestRide => Current == Device.Keyboard ? "T" : Current == Device.Xbox ? "X" : "Square";
         public static string Move => Current == Device.Keyboard ? "Arrows" : "D-pad";
-        /// WATCH GHOST's previous / next rider.
-        public static string DpadLeft => Current == Device.Keyboard ? "Z" : "D-pad ←";
-        public static string DpadRight => Current == Device.Keyboard ? "C" : "D-pad →";
-        public static string DpadLeftRight => Current == Device.Keyboard ? "Z / C" : "D-pad ←→";
-        /// WATCH GHOST's camera.
-        public static string DpadUpDown => Current == Device.Keyboard ? "V" : "D-pad ↑↓";
-        /// (w-ghostpad) WATCH GHOST's controller overlay: I, the right stick's click.
-        public static string WatchInputs => Current == Device.Keyboard ? "I" : "R3";
         /// The garage's camera: the right stick turns it, the triggers zoom.
         public static string Look => Current == Device.Keyboard ? ", ." : Current == Device.Xbox ? "R Stick" : "R Stick";
         public static string Zoom => Current == Device.Keyboard ? "- +" : Current == Device.Xbox ? "LT / RT" : "L2 / R2";
@@ -258,11 +250,6 @@ namespace Reflex.Port.OpenFrontEnd
             new[] { "Q / E", "LB / RB", "L1 / R1" }, new[] { ", .", "R Stick", "R Stick" }, new[] { "- +", "LT / RT", "L2 / R2" },
             new[] { "T", "X", "Square" },   // the garage's TEST RIDE (keyboard T; after the Find family, so "X" keeps meaning Find)
             new[] { "Esc", "Menu", "Options" },   // the pause (after the Cancel family: "Esc" keeps meaning Cancel; a hint stores "Menu")
-            new[] { "Left", "LB", "L1" }, new[] { "Right", "RB", "R1" }, new[] { "Space", "View", "Create" },   // WATCH GHOST's rewind / forward / restart
-            new[] { "C", "X", "Square" },   // WATCH GHOST's camera to YOUR BEST (after the Find family: "X" keeps meaning Find)
-            new[] { "Z", "D-pad ←", "D-pad ←" }, new[] { "C", "D-pad →", "D-pad →" },   // WATCH GHOST's previous / next rider (a hint stores the pad's name)
-            new[] { "V", "D-pad ↑↓", "D-pad ↑↓" },   // WATCH GHOST's camera
-            new[] { "I", "R3", "R3" },   // (w-ghostpad) WATCH GHOST's controller overlay
         };
 
         /// The name on the device in use of the action whose name on some device is key (unknown names stay).

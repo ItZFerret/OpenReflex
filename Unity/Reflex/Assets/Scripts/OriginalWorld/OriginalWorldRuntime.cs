@@ -35,7 +35,7 @@ namespace Reflex.Port.OriginalWorld
         OwnStageWait stageWait;
         ReflexSplitScreenView splitView;   // SPLIT SCREEN (w-split): made by the first frame of a two-rider world
         ReflexPlayerView view1, view2;   // each local rider's own camera (ReflexPlayerView.cs): the first rider's on chaseCamera, the second's on the split view's
-        ReflexPlayerView View1 => view1 ??= new ReflexPlayerView(cameraRig) { learnChase = LearnChase };
+        ReflexPlayerView View1 => view1 ??= new ReflexPlayerView(cameraRig);
         OriginalSimulation.View2 presented2; ReflexCamera gameCamera2; bool haveGameCamera2;   // SPLIT SCREEN: the presented frame's second rider (the presentation's own object)
         bool view1Moved;   // SPLIT SCREEN: ReflexPlayerView.Move placed the first rider's camera in this LateUpdate
         bool replayCameraOn, splitSameCamera;   // SPLIT SCREEN: the game's replay placed the camera this frame / both riders' cameras are the same one (a scenario's)
@@ -524,7 +524,7 @@ namespace Reflex.Port.OriginalWorld
             { Debug.LogWarning("Select a career event explicitly in a new world; this career launch was already consumed."); return; }
             Release(); WorldGeneration++; failure = null; missingFiles = null; calibrated = false; haveState = false; RideDistance = 0; odoHave = false;
             state = ReflexBikeState.Create(); race = default; onboardState = default; openDrivingCamera = -1; soundFirstPersonKnown = soundFirstPerson = false; DriverCount = 0; Roster = null;
-            haveHud = hasVehicleInfo = hasEngine = haveGameCamera = haveViewRoot = false; cameraRig.Reset(); splitHud?.Clear(); view2?.NewWorld(); presented2 = null; haveGameCamera2 = false;
+            haveHud = hasVehicleInfo = hasEngine = haveGameCamera = false; cameraRig.Reset(); splitHud?.Clear(); view2?.NewWorld(); presented2 = null; haveGameCamera2 = false;
             SetVehicleActive(false); Array.Clear(keys, 0, keys.Length);
             if (ownedCareerLaunch != null || OpenReflexSelector.UseOpenReflex) { CreateOpen(); return; }
             // Everything comes from the player's install: the executable, the VC90 runtime (from its vcredist) and the
@@ -1163,7 +1163,6 @@ namespace Reflex.Port.OriginalWorld
             haveState = true; Odometer(); Apply();
             if (bikePose && bikePose.machine && v.hasVehicle && v.vehicle.Machine) bikePose.machine.SetBodies(v.vehicle.renderPosition, v.vehicle.renderOrientation, v.vehicle.bodies);   // (a machine .rxmod: its wheels where the simulation rolls them)
             if (bikePose) { bikePose.rearAxle = rearWheel ? rearWheel.position : (Vector3?)null; bikePose.Apply(v.bikePose, v.bikeNodes); bikePose.ApplyFlags(v.bikeNodeFlags, v.bikeNodeFlagCount); }   // a machine's damage panels (the game's node flags)
-            if (v.bikePose != null && v.bikeNodes > 0 && v.bikePose.Length >= 16) { viewRoot = new Vector3(v.bikePose[12], v.bikePose[13], v.bikePose[14]); viewRootForward = OriginalBikePose.FromRows(v.bikePose, 0).GetColumn(2); haveViewRoot = true; }   // (w-watchghost: the vehicle model's root, a ghost's root)
             if (animatedObjects) animatedObjects.Apply(v.objects, v.objectsValid);
             ApplyRider(v);
             var am = Reflex.Port.Platform.ReflexAllocMeter.Begin();
@@ -1455,11 +1454,6 @@ namespace Reflex.Port.OriginalWorld
             if (simulation != null && simulation.Idle) simulation.ResetClock();
         }
 
-        /// (w-ghostpad) The input of every game frame the simulation ran since the last call, in order (IReflexSimDriver.DrainInputs: taken
-        /// where the frame hands it to the game, so it is the input the frame really had), for the ghost recorder's input log.
-        public struct SubmittedInput { public int ms, frames; public ReflexPad pad; public bool padOn; public byte[] keys; public int mx, my; }
-        public void DrainInputs(List<SubmittedInput> into) { into.Clear(); simulation?.DrainInputs(into); }
-
         uint ReadPads(bool captureCamera = false)
         {
             uint mask = 0; PadRouting.Refresh();
@@ -1682,19 +1676,6 @@ namespace Reflex.Port.OriginalWorld
         void LeaveOnboard() { if (onboard && onboard.Active) onboard.Deactivate(); }
 
         // (the game's camera itself, a custom preset's rig over it, the near plane: ReflexPlayerView.ApplyGameCamera, for both local riders)
-
-        // (w-watchghost) The game's chase camera measured while it chases the riding bike (ReflexChaseProfile): WATCH GHOST's camera (Leaderboards/
-        // RxGhostWatchCamera.cs) stands where this one would. Relative to the vehicle model's root of the presented frame (a ghost's root is that node).
-        Vector3 viewRoot, viewRootForward = Vector3.forward; bool haveViewRoot;
-        void LearnChase(Vector3 camPos, Vector3 camForward, float fov)
-        {
-            int dc = DrivingCameraPreset >= 0 ? DrivingCameraPreset : Reflex.Port.Options.ReflexSettings.DrivingCamera;
-            if (dc < 0 || dc > 2 || !haveViewRoot || state.velocity == null) return;   // (a third-person BASE view only: 1ST PERSON is not a chase camera)
-            bool settled = Running && !paused && !IntroCardShown && (race.valid == 0 || race.state == 2);
-            bool wrecked = onboardState.valid != 0 && onboardState.wrecked != 0;
-            ReflexChaseProfile.Observe(ReflexCameraRig.HoldKey(hasVehicleInfo ? vehicleInfo.type : 0, dc), camPos, camForward, fov, viewRoot, viewRootForward,
-                new Vector3(state.velocity[0], state.velocity[1], state.velocity[2]), state.speed, settled, wrecked, paused ? 0f : Time.unscaledDeltaTime);
-        }
 
         /// The game's third-person cameras clip at 2 ft (the gate and chase cameras' near plane, read headless: core/tools/camera_distance_probe.c;
         /// the intro's cameras 0.5): anything within 2 ft of the lens - a fence, a banner, a rider alongside, the ground under a low custom camera,

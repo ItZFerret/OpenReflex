@@ -66,8 +66,6 @@ namespace Reflex.Port.OriginalWorld
         public int Built => opponents.Count(o => o.built);
         public int Posed => opponents.Count(o => o.posed);
         public double buildMilliseconds;
-        /// Online: the CUSTOM rim colour ("RRGGBB", Content/RimColors.cs) of the remote rider at a slot (null: none). OnlineRide sets it.
-        public static Func<int, string> RemoteRim;
         public double LastSlotMilliseconds { get; private set; }
         /// SPLIT SCREEN (w-split): the rider model drawn at a slot, once built (the second local rider's Dynamic FPV rides its head:
         /// OriginalWorldRuntime.MoveSecondView binds it every frame, so a rebuilt roster's new model is picked up).
@@ -93,7 +91,6 @@ namespace Reflex.Port.OriginalWorld
             // (REFLEX_BIGFIELD_LOD=0: a big field drawn as a field of 12 is, every rider in full: the A / B of the drawing cost, tests only)
             BigField = roster.entries.Count > Reflex.Port.RxCore.RxRiderCap.Original && Environment.GetEnvironmentVariable("REFLEX_BIGFIELD_LOD") != "0";
             var wanted = roster.entries.Where(e => !e.Local).ToList();
-            if (RemoteRim != null) foreach (var e in wanted) e.bike = RimColors.FromLook(e.bike, RemoteRim(e.slot.slot));   // ... and its CUSTOM rim colour (issue #50)
             string detail = ReflexBikeModel.RaceHighResOthers ? "#hr" : "";   // (BIKE DETAIL changed between races: built again)
             string Key(ReflexRoster.Entry e) => e.slot.slot + "#" + (e.bike?.Key ?? "-") + "#" + (e.rider?.Key ?? "-") + detail;
             bool same = wanted.Count == opponents.Count && wanted.Select(Key).SequenceEqual(opponents.Select(o => o.key));

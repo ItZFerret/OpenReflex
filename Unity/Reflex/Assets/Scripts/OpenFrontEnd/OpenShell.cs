@@ -388,33 +388,11 @@ namespace Reflex.Port.OpenFrontEnd
             HubFrame(out var menu, out var small, out var cards);
             OuUi.Text("PLAY", "ou-hub-eyebrow", menu);
             var buttons = new List<VisualElement>();
-            VisualElement race = null, replays = null;
-            var rows = PlayRows();
-            bool replaysSide = rows.Any(r => r.name == "ou-hub-race");
-            foreach (var (name, label, caption, open) in rows)
+            foreach (var (name, label, caption, open) in PlayRows())
             {
-                if (name == "ou-hub-replays" && replaysSide) continue;   // drawn right of RACE below
                 var b = HubButton(menu, label, caption, FromPlay(name, open));
                 b.name = name;
                 buttons.Add(b);
-                if (name != "ou-hub-race") continue;
-                race = b;
-                // REPLAYS (issue #52) shares RACE's row as LAN shares ONLINE's on the hub: the label alone, on the right
-                var row = rows.FirstOrDefault(r => r.name == "ou-hub-replays");
-                if (row.open == null) continue;
-                var split = OuUi.Div("ou-hub-split ou-hub-split-wide");
-                menu.Insert(menu.IndexOf(b), split);
-                split.Add(b);
-                // RACE is narrower here: its caption names the first two race types only
-                var types = OpenContent.Types(false);
-                var cap = b.Q<Label>(className: "ou-hub-caption");
-                if (cap != null && types.Count > 0)
-                    cap.text = string.Join(" · ", types.Take(2).Select(t => t.name)) + (types.Count > 2 ? " · MORE" : "");
-                replays = HubButton(split, row.label, "", FromPlay(row.name, row.open));
-                replays.Q(className: "ou-hub-caption")?.RemoveFromHierarchy();
-                replays.name = row.name;
-                replays.AddToClassList("ou-hub-side");
-                replays.AddToClassList("ou-hub-side-wide");
             }
             small.AddToClassList("ou-hub-small-back");
             var back = OuUi.Button("BACK", "ou-chip", ShowMain, small);
@@ -422,16 +400,6 @@ namespace Reflex.Port.OpenFrontEnd
             OuWidgets.LinkColumn(buttons);
             ((OuNavItem)buttons[buttons.Count - 1].userData).down = back;
             ((OuNavItem)back.userData).up = buttons[buttons.Count - 1];
-            if (replays != null)   // REPLAYS right of RACE: left back to it, up / down to the rows above and below RACE
-            {
-                int ri = buttons.IndexOf(race);
-                var si = (OuNavItem)replays.userData;
-                si.left = race;
-                si.up = ri > 0 ? buttons[ri - 1] : null;
-                si.down = ri + 1 < buttons.Count ? buttons[ri + 1] : back;
-                ((OuNavItem)race.userData).right = replays;
-                buttons.Add(replays);   // (found again by name on the way back from the page)
-            }
             HubCards3D(cards);
             _statusText.text = $"{OpenContent.Events.Count} EVENTS";
             var first = buttons.FirstOrDefault(x => x.name == _playFocus) ?? buttons[0];
